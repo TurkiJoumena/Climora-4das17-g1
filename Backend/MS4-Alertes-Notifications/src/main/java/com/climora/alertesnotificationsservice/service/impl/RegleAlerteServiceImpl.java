@@ -61,29 +61,4 @@ public class RegleAlerteServiceImpl implements IRegleAlerteService {
         }
         regleAlerteRepository.deleteById(id);
     }
-    @Override
-    public boolean estDeclenchee(RegleAlerte regle, Double valeur) {
-        return Boolean.TRUE.equals(regle.getActive())
-                && valeur != null
-                && valeur > regle.getSeuil();
-    }
-    @Override
-    public AlerteDeclenchee ajouterAlerte(String regleId, AlerteDeclenchee alerte) {
-        RegleAlerte regle = findById(regleId);
-        alerte.setRegle(regle);
-        if (alerte.getDateDeclenchement() == null) {
-            alerte.setDateDeclenchement(LocalDateTime.now());
-        }
-        if (alerte.getNotifications() == null) {
-            alerte.setNotifications(new ArrayList<>());
-        }
-        AlerteDeclenchee enregistree = alerteDeclencheeRepository.save(alerte);
-
-        if (regle.getAlertes() == null) {
-            regle.setAlertes(new ArrayList<>());
-        }
-        regle.getAlertes().add(enregistree);
-        regleAlerteRepository.save(regle);
-        return enregistree;
-    }
 }

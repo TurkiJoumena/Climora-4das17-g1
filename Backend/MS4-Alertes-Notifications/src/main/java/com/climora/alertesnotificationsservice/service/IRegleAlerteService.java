@@ -10,6 +10,4 @@ public interface IRegleAlerteService {
     List<RegleAlerte> findByUserId(String userId);
     RegleAlerte update(String id, RegleAlerte regle);
     void deleteById(String id);
-    boolean estDeclenchee(RegleAlerte regle, Double valeur);
-    AlerteDeclenchee ajouterAlerte(String regleId, AlerteDeclenchee alerte);
 }
