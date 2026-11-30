@@ -1,0 +1,63 @@
+{
+  "info": {
+    "_postman_id": "f86dfc16-675b-4125-9131-12d99d6e4bba",
+    "name": "Atelier API Gateway",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "58277476",
+    "_collection_link": "https://go.postman.co/collection/58277476-f86dfc16-675b-4125-9131-12d99d6e4bba?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "MS2 - source 1 via gateway",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/sources/1",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "sources",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "MS2 - stations proches via gateway",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/stations/proches?lat=35.83&lon=10.61",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "stations",
+            "proches"
+          ],
+          "query": [
+            {
+              "key": "lat",
+              "value": "35.83"
+            },
+            {
+              "key": "lon",
+              "value": "10.61"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
