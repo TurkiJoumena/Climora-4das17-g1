@@ -1,0 +1,50 @@
+// couleurs, polices et rayons de la maquette C (Medina)
+:root {
+  --c-primaire: #1b3fa0;
+  --c-primaire-fonce: #0f2766;
+  --c-primaire-clair: #e6ecf8;
+  --c-primaire-bord: #c5d2ee;
+  --c-soleil: #f6c343;
+
+  --c-encre: #14213d;
+  --c-texte-doux: #56627a;
+  --c-fond: #ffffff;
+  --c-fond-doux: #f3f6fb;
+  --c-bord: #e1e7f0;
+  --c-bord-champ: #c9d3e2;
+
+  --c-succes-fond: #dcf2e9;
+  --c-succes-texte: #0d5a40;
+  --c-succes-point: #12a06e;
+  --c-info-fond: #e6ecf8;
+  --c-info-texte: #1b3fa0;
+  --c-info-point: #1b3fa0;
+  --c-attention-fond: #fff1c2;
+  --c-attention-texte: #6b4b00;
+  --c-attention-point: #e0a400;
+  --c-neutre-fond: #eef0f3;
+  --c-neutre-texte: #4a5568;
+  --c-neutre-point: #8a94a6;
+  --c-danger: #b42318;
+  --c-danger-fond: #fdecec;
+  --c-danger-texte: #7a1a1a;
+
+  --c-mer: #117a74;
+  --c-mer-fond: #e3f3f1;
+
+  --police-titre: 'Reem Kufi', system-ui, sans-serif;
+  --police-texte: 'Readex Pro', system-ui, sans-serif;
+
+  --rayon-champ: 14px;
+  --rayon-panneau: 22px;
+  --rayon-pilule: 999px;
+
+  --largeur-max: 1280px;
+  --marge-page: 40px;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --marge-page: 20px;
+  }
+}
