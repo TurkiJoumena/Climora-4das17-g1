@@ -1,0 +1,330 @@
+// boutons
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1.5px solid transparent;
+  border-radius: var(--rayon-pilule);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-primaire {
+  background: var(--c-primaire);
+  color: #ffffff;
+}
+
+.btn-primaire:hover:not(:disabled) {
+  background: var(--c-primaire-fonce);
+  color: #ffffff;
+}
+
+.btn-secondaire {
+  border-color: var(--c-primaire);
+  background: var(--c-fond);
+  color: var(--c-primaire);
+}
+
+.btn-secondaire:hover:not(:disabled) {
+  background: var(--c-primaire-clair);
+}
+
+.btn-discret {
+  border-color: var(--c-bord-champ);
+  background: var(--c-fond);
+  color: var(--c-encre);
+  font-weight: 500;
+}
+
+.btn-discret:hover:not(:disabled) {
+  background: var(--c-fond-doux);
+  color: var(--c-encre);
+}
+
+.btn-icone {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #d3dbe7;
+  border-radius: 50%;
+  background: var(--c-fond);
+  color: var(--c-encre);
+  cursor: pointer;
+}
+
+.btn-icone:hover {
+  background: var(--c-fond-doux);
+  color: var(--c-encre);
+}
+
+.btn-icone.actif {
+  border-color: var(--c-primaire-bord);
+  background: var(--c-primaire-clair);
+  color: var(--c-primaire);
+}
+
+.btn-icone--danger {
+  color: var(--c-danger);
+}
+
+.btn-icone--plein {
+  border-color: var(--c-encre);
+  background: var(--c-encre);
+  color: #ffffff;
+}
+
+.btn-icone--plein:hover {
+  background: var(--c-primaire-fonce);
+  color: #ffffff;
+}
+
+// badges de statut : vert actif, bleu disponible, jaune attention, gris inactif, rouge erreur
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--rayon-pilule);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.badge::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.badge-succes {
+  background: var(--c-succes-fond);
+  color: var(--c-succes-texte);
+}
+
+.badge-succes::before {
+  background: var(--c-succes-point);
+}
+
+.badge-info {
+  background: var(--c-info-fond);
+  color: var(--c-info-texte);
+}
+
+.badge-attention {
+  background: var(--c-attention-fond);
+  color: var(--c-attention-texte);
+}
+
+.badge-attention::before {
+  background: var(--c-attention-point);
+}
+
+.badge-neutre {
+  background: var(--c-neutre-fond);
+  color: var(--c-neutre-texte);
+}
+
+.badge-neutre::before {
+  background: var(--c-neutre-point);
+}
+
+.badge-danger {
+  background: var(--c-danger-fond);
+  color: var(--c-danger-texte);
+}
+
+.badge-danger::before {
+  background: var(--c-danger);
+}
+
+// en-tete de page (titre, description, actions)
+.en-tete-page {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px 24px;
+}
+
+.en-tete-page__description {
+  max-width: 62ch;
+  margin-top: 8px;
+  color: var(--c-texte-doux);
+}
+
+.en-tete-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.en-tete-page__actions:empty {
+  display: none;
+}
+
+// bloc (panneau clair aux grands arrondis)
+.bloc {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 26px;
+  border-radius: var(--rayon-panneau);
+  background: var(--c-fond-doux);
+}
+
+.bloc__tete {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 16px;
+}
+
+.bloc__titre {
+  font-size: 20px;
+}
+
+.bloc__lien {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+// tableaux
+.tableau-conteneur {
+  overflow-x: auto;
+  border: 1px solid var(--c-bord);
+  border-radius: var(--rayon-panneau);
+}
+
+.tableau {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.tableau th {
+  padding: 14px 20px;
+  background: var(--c-fond-doux);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--c-texte-doux);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.tableau td {
+  padding: 16px 20px;
+  border-top: 1px solid var(--c-bord);
+  vertical-align: middle;
+}
+
+.tableau__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.tableau__secondaire {
+  display: block;
+  font-size: 13px;
+  color: var(--c-texte-doux);
+}
+
+// alerte d'erreur venant de l'api
+.alerte-erreur {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 16px 20px;
+  border-radius: 18px;
+  background: var(--c-danger-fond);
+  color: var(--c-danger-texte);
+}
+
+.alerte-erreur__icone {
+  margin-top: 1px;
+  color: var(--c-danger);
+}
+
+.alerte-erreur__titre {
+  font-weight: 600;
+}
+
+.alerte-erreur__message {
+  margin-top: 4px;
+  font-size: 15px;
+}
+
+.alerte-erreur__detail {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #8a3b3b;
+}
+
+// bloc "a faire" laisse a chaque responsable
+.a-faire {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 22px;
+  border: 1.5px dashed #aeb9cb;
+  border-radius: 18px;
+  background: var(--c-fond);
+}
+
+.a-faire__tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+
+.a-faire__contenu {
+  color: var(--c-texte-doux);
+}
+
+.a-faire__contenu ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.a-faire__api {
+  font-size: 14px;
+  color: var(--c-texte-doux);
+}
+
+.a-faire--compact {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 12px 16px;
+}
+
+// bloc de code dans le guide
+.code {
+  margin: 0;
+  padding: 16px 18px;
+  overflow-x: auto;
+  border-radius: 16px;
+  background: var(--c-encre);
+  color: #e7ecf6;
+  font-size: 13px;
+  line-height: 1.55;
+}

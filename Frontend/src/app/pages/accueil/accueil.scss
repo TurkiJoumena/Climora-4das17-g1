@@ -1,0 +1,36 @@
+.accueil__principal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 32px 48px;
+}
+
+.accueil__arche {
+  flex: 0 1 380px;
+  max-width: 100%;
+}
+
+.accueil__colonne {
+  flex: 1 1 440px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.accueil__bas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 28px;
+}
+
+.accueil__activite {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.accueil__signalements {
+  flex: 999 1 520px;
+  min-width: 0;
+}

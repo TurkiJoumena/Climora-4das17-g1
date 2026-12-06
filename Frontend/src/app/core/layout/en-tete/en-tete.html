@@ -1,0 +1,63 @@
+<header class="en-tete">
+  <div class="conteneur en-tete__ligne">
+    <a routerLink="/" class="logo">
+      <svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true">
+        <path class="logo__arche" d="M2 33V15a13 13 0 0 1 26 0v18z" />
+        <circle class="logo__soleil" cx="15" cy="15" r="4.5" />
+      </svg>
+      Climora
+    </a>
+
+    <nav class="nav-principale" aria-label="Navigation principale">
+      @for (lien of menuPrincipal; track lien.chemin) {
+        <a
+          [routerLink]="lien.chemin"
+          routerLinkActive="actif"
+          [routerLinkActiveOptions]="{ exact: lien.chemin === '/' }"
+          ariaCurrentWhenActive="page"
+          >{{ lien.libelle }}</a
+        >
+      }
+    </nav>
+
+    <div class="en-tete__outils">
+      <!-- recherche de ville, a brancher sur MS1 -->
+      <form class="recherche" role="search" (submit)="$event.preventDefault()">
+        <label for="recherche-ville" class="sr-only">Rechercher une ville</label>
+        <app-icone nom="recherche" [taille]="18" class="recherche__icone" />
+        <input id="recherche-ville" type="search" placeholder="Rechercher une ville" class="recherche__champ" />
+      </form>
+
+      <div class="menu-admin">
+        <button
+          type="button"
+          class="menu-admin__bouton"
+          [class.actif]="dansAdmin()"
+          [attr.aria-expanded]="menuOuvert()"
+          aria-controls="menu-admin-liste"
+          (click)="basculerMenu()"
+        >
+          Administration
+          <app-icone nom="chevron-bas" [taille]="16" />
+        </button>
+        @if (menuOuvert()) {
+          <ul id="menu-admin-liste" class="menu-admin__liste">
+            @for (lien of menuAdmin; track lien.chemin) {
+              <li>
+                <a [routerLink]="lien.chemin" routerLinkActive="actif" (click)="fermerMenu()">{{ lien.libelle }}</a>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+      <a routerLink="/notifications" routerLinkActive="actif" class="btn-icone" aria-label="Notifications">
+        <app-icone nom="cloche" />
+      </a>
+      <!-- compte de l'utilisateur, a brancher sur keycloak (seance 8) -->
+      <button type="button" class="btn-icone btn-icone--plein" aria-label="Mon compte">
+        <app-icone nom="utilisateur" />
+      </button>
+    </div>
+  </div>
+</header>
