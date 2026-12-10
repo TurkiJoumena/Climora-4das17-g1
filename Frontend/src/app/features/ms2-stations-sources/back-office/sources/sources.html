@@ -1,13 +1,213 @@
 <app-en-tete-page
   titre="Sources et stations"
-  description="Les API météo utilisées par Climora et leurs stations. Une seule source est active par type de données."
-/>
+  description="Les API météo utilisées par Climora et les stations où elles mesurent. Une seule source est active par type de données, les autres servent de secours."
+>
+  <a routerLink="nouvelle" class="btn btn-primaire"
+    ><app-icone nom="plus" [taille]="18" />Ajouter une source</a
+  >
+</app-en-tete-page>
 
-<app-a-faire responsable="Ala (MS2)" api="/api/sources, /api/stations">
-  <ul>
-    <li>Source active pour chaque type : observation et prévision.</li>
-    <li>Tableau des sources avec leur statut et le bouton Activer.</li>
-    <li>Ajout et modification d'une source.</li>
-    <li>Stations de la source choisie : ajout, changement de statut, suppression.</li>
-  </ul>
-</app-a-faire>
+@if (erreur(); as e) {
+  <app-alerte-erreur [erreur]="e" titre="Les sources n'ont pas pu être chargées" />
+}
+
+<div class="actives">
+  @for (carte of cartes(); track carte.type) {
+    <section class="bloc active" [attr.aria-labelledby]="'active-' + carte.type">
+      <span class="active__icone" aria-hidden="true"
+        ><app-icone [nom]="carte.icone" [taille]="24"
+      /></span>
+      <div class="active__texte">
+        <h2 class="active__type" [id]="'active-' + carte.type">{{ carte.titre }}</h2>
+        @if (carte.source; as source) {
+          <p class="active__nom">{{ source.nom }}</p>
+          <p class="active__detail">{{ detail(source) }}</p>
+        } @else {
+          <p class="active__nom">Aucune source active</p>
+          <p class="active__detail">Activez une source de ce type dans le tableau.</p>
+        }
+      </div>
+      @if (carte.source) {
+        <span class="badge badge-succes">Active</span>
+      }
+    </section>
+  }
+</div>
+
+<section class="section" aria-labelledby="titre-sources">
+  <div class="section__tete">
+    <h2 id="titre-sources" class="section__titre">Sources</h2>
+    <div class="filtre" role="group" aria-label="Filtrer par type de données">
+      <button type="button" [attr.aria-pressed]="filtre() === null" (click)="filtre.set(null)">
+        Toutes
+      </button>
+      <button
+        type="button"
+        [attr.aria-pressed]="filtre() === 'OBSERVATION'"
+        (click)="filtre.set('OBSERVATION')"
+      >
+        Observation
+      </button>
+      <button
+        type="button"
+        [attr.aria-pressed]="filtre() === 'PREVISION'"
+        (click)="filtre.set('PREVISION')"
+      >
+        Prévision
+      </button>
+    </div>
+  </div>
+
+  <div class="tableau-conteneur">
+    <table class="tableau">
+      <thead>
+        <tr>
+          <th scope="col">Source</th>
+          <th scope="col">Type</th>
+          <th scope="col">Accès</th>
+          <th scope="col">Priorité</th>
+          <th scope="col">Statut</th>
+          <th scope="col"><span class="sr-only">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (source of sourcesFiltrees(); track source.id) {
+          <tr>
+            <td>
+              <strong>{{ source.nom }}</strong>
+              <span class="tableau__secondaire">{{ sansProtocole(source.urlApi) }}</span>
+            </td>
+            <td>{{ types[source.typeDonnees] }}</td>
+            <td>{{ modes[source.modeAcces] }}</td>
+            <td class="nombres">{{ source.priorite }}</td>
+            <td>
+              <span class="badge {{ statutsSource[source.statut].badge }}">{{
+                statutsSource[source.statut].texte
+              }}</span>
+            </td>
+            <td>
+              <div class="tableau__actions">
+                @if (source.statut === 'DISPONIBLE' || source.statut === 'DEGRADEE') {
+                  <button type="button" class="btn btn-secondaire" (click)="activer(source)">
+                    Activer
+                  </button>
+                }
+                <a
+                  [routerLink]="[source.id, 'modifier']"
+                  class="btn-icone"
+                  [attr.aria-label]="'Modifier ' + source.nom"
+                >
+                  <app-icone nom="crayon" [taille]="18" />
+                </a>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="texte-doux">Aucune source pour l'instant.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="titre-stations">
+  <div class="section__tete">
+    <div>
+      <h2 id="titre-stations" class="section__titre">Stations</h2>
+      <p class="section__description">
+        Aéroports interrogés par leur code OACI. Une station en maintenance ne sert plus aux
+        relevés.
+      </p>
+    </div>
+    @if (sources().length > 0) {
+      <div class="outils">
+        <div class="outil">
+          <label for="source-stations" class="outil__label">Source</label>
+          <select
+            id="source-stations"
+            #choixSource
+            class="champ__controle outil__liste"
+            (change)="choisirSource(choixSource.value)"
+          >
+            @for (source of sources(); track source.id) {
+              <option [value]="source.id" [selected]="source.id === sourceChoisieId()">
+                {{ source.nom }}
+              </option>
+            }
+          </select>
+        </div>
+        @if (sourceChoisie(); as source) {
+          <a [routerLink]="[source.id, 'stations', 'nouvelle']" class="btn btn-secondaire">
+            <app-icone nom="plus" [taille]="18" />Ajouter une station
+          </a>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="tableau-conteneur">
+    <table class="tableau">
+      <thead>
+        <tr>
+          <th scope="col">Station</th>
+          <th scope="col">Code OACI</th>
+          <th scope="col">Latitude</th>
+          <th scope="col">Longitude</th>
+          <th scope="col">Statut</th>
+          <th scope="col"><span class="sr-only">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (station of sourceChoisie()?.stations ?? []; track station.id) {
+          <tr>
+            <td>
+              <strong>{{ station.nom }}</strong>
+            </td>
+            <td class="code-oaci">{{ station.codeExterne }}</td>
+            <td class="nombres">{{ station.latitude | number: '1.3-3' }}</td>
+            <td class="nombres">{{ station.longitude | number: '1.3-3' }}</td>
+            <td>
+              <select
+                #choix
+                class="badge statut {{ statutsStation[station.statut].badge }}"
+                [attr.aria-label]="'Statut de ' + station.nom"
+                (change)="changerStatut(station, choix.value)"
+              >
+                @for (statut of listeStatutsStation; track statut) {
+                  <option [value]="statut" [selected]="statut === station.statut">
+                    {{ statutsStation[statut].texte }}
+                  </option>
+                }
+              </select>
+            </td>
+            <td>
+              <div class="tableau__actions">
+                <a
+                  [routerLink]="['stations', station.id, 'modifier']"
+                  class="btn-icone"
+                  [attr.aria-label]="'Modifier ' + station.nom"
+                >
+                  <app-icone nom="crayon" [taille]="18" />
+                </a>
+                <button
+                  type="button"
+                  class="btn-icone btn-icone--danger"
+                  [attr.aria-label]="'Supprimer ' + station.nom"
+                  (click)="supprimer(station)"
+                >
+                  <app-icone nom="poubelle" [taille]="18" />
+                </button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="texte-doux">Aucune station pour cette source.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

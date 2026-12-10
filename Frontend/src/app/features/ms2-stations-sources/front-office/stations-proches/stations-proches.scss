@@ -1,0 +1,21 @@
+.recherche {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+// champs et bouton sur une ligne, alignes par le bas
+.recherche__champs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px 24px;
+}
+
+.recherche__champs .btn {
+  min-height: 48px;
+}
+
+.code-oaci {
+  letter-spacing: 0.06em;
+}

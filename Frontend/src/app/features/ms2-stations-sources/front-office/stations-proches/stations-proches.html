@@ -1,11 +1,92 @@
 <app-en-tete-page
   titre="Stations près de moi"
-  description="Les stations de mesure les plus proches d'une ville, de la plus proche à la plus lointaine."
+  description="Les stations de mesure en service les plus proches d'un point, de la plus proche à la plus lointaine."
 />
 
-<app-a-faire responsable="Ala (MS2)" api="/api/stations/proches">
+<form class="recherche" [formGroup]="form" (ngSubmit)="chercher()">
+  <div class="recherche__champs">
+    <div class="champ">
+      <label for="latitude" class="champ__label">Latitude</label>
+      <input
+        id="latitude"
+        type="number"
+        step="any"
+        class="champ__controle champ__controle--court nombres"
+        formControlName="latitude"
+      />
+    </div>
+    <div class="champ">
+      <label for="longitude" class="champ__label">Longitude</label>
+      <input
+        id="longitude"
+        type="number"
+        step="any"
+        class="champ__controle champ__controle--court nombres"
+        formControlName="longitude"
+      />
+    </div>
+    <div class="champ">
+      <label for="rayon" class="champ__label">Rayon (km)</label>
+      <input
+        id="rayon"
+        type="number"
+        min="1"
+        class="champ__controle champ__controle--court nombres"
+        formControlName="rayon"
+      />
+    </div>
+    <button type="submit" class="btn btn-primaire">
+      <app-icone nom="recherche" [taille]="18" />Rechercher
+    </button>
+  </div>
+  @if (form.invalid && form.touched) {
+    <p class="champ__erreur">
+      La latitude va de -90 à 90, la longitude de -180 à 180 et le rayon commence à 1 km.
+    </p>
+  }
+</form>
+
+@if (erreur(); as e) {
+  <app-alerte-erreur [erreur]="e" titre="La recherche n'a pas abouti" />
+}
+
+@if (stations(); as liste) {
+  <div class="tableau-conteneur">
+    <table class="tableau">
+      <caption class="sr-only">
+        Stations en service autour du point choisi
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Station</th>
+          <th scope="col">Code OACI</th>
+          <th scope="col">Distance</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (station of liste; track station.id) {
+          <tr>
+            <td>
+              <strong>{{ station.nom }}</strong>
+            </td>
+            <td class="code-oaci">{{ station.codeExterne }}</td>
+            <td class="nombres">{{ station.distanceKm | number: '1.1-1' }} km</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="3" class="texte-doux">Aucune station en service dans ce rayon.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+<app-a-faire responsable="Ala (MS2)" api="/api/villes (MS1)">
   <ul>
-    <li>Choix de la ville.</li>
-    <li>Liste des stations en service avec leur code et leur distance.</li>
+    <li>
+      Remplacer la latitude et la longitude par le choix d'une ville de MS1, quand MS1 passera par
+      la Gateway.
+    </li>
   </ul>
 </app-a-faire>

@@ -1,0 +1,83 @@
+<div class="tete">
+  <a routerLink="/admin/sources" [queryParams]="{ source: sourceId() }" class="tete__retour">
+    <app-icone nom="chevron-gauche" [taille]="18" />Sources et stations
+  </a>
+  <app-en-tete-page [titre]="titre" [description]="description()" />
+</div>
+
+<form class="formulaire" [formGroup]="form" (ngSubmit)="enregistrer()">
+  @if (erreur(); as e) {
+    <app-alerte-erreur [erreur]="e" [titre]="titreErreur()" />
+  }
+
+  <div class="champ">
+    <label for="nom" class="champ__label">Nom de la station</label>
+    <input id="nom" class="champ__controle" formControlName="nom" placeholder="Monastir" />
+    @if (form.controls.nom.invalid && form.controls.nom.touched) {
+      <p class="champ__erreur">Le nom est obligatoire.</p>
+    }
+  </div>
+
+  <div class="champ">
+    <label for="codeExterne" class="champ__label">Code OACI</label>
+    <input
+      id="codeExterne"
+      class="champ__controle champ__controle--court code-oaci"
+      formControlName="codeExterne"
+      maxlength="4"
+      placeholder="DTMB"
+      aria-describedby="code-aide"
+    />
+    <p id="code-aide" class="champ__aide">
+      Les 4 lettres de l'aéroport, utilisées pour interroger l'API METAR.
+    </p>
+    @if (form.controls.codeExterne.invalid && form.controls.codeExterne.touched) {
+      <p class="champ__erreur">Le code OACI fait 4 lettres, par exemple DTTA.</p>
+    }
+  </div>
+
+  <div class="champ">
+    <div class="coordonnees">
+      <div class="champ">
+        <label for="latitude" class="champ__label">Latitude</label>
+        <input
+          id="latitude"
+          type="number"
+          step="any"
+          class="champ__controle champ__controle--court nombres"
+          formControlName="latitude"
+          placeholder="35.758"
+        />
+      </div>
+      <div class="champ">
+        <label for="longitude" class="champ__label">Longitude</label>
+        <input
+          id="longitude"
+          type="number"
+          step="any"
+          class="champ__controle champ__controle--court nombres"
+          formControlName="longitude"
+          placeholder="10.755"
+        />
+      </div>
+    </div>
+    <p class="champ__aide">
+      En degrés décimaux, avec un point : latitude entre -90 et 90, longitude entre -180 et 180.
+    </p>
+    @if (
+      (form.controls.latitude.invalid && form.controls.latitude.touched) ||
+      (form.controls.longitude.invalid && form.controls.longitude.touched)
+    ) {
+      <p class="champ__erreur">La latitude va de -90 à 90 et la longitude de -180 à 180.</p>
+    }
+  </div>
+
+  <div class="formulaire__actions">
+    <button type="submit" class="btn btn-primaire" [disabled]="envoiEnCours()">
+      {{ modification ? 'Enregistrer' : 'Ajouter la station' }}
+    </button>
+    <a routerLink="/admin/sources" [queryParams]="{ source: sourceId() }" class="btn btn-discret"
+      >Annuler</a
+    >
+  </div>
+</form>

@@ -1,0 +1,140 @@
+// cartes des sources actives, cote a cote sur grand ecran
+.actives {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.active {
+  flex: 1 1 340px;
+  min-width: 0;
+  flex-direction: row;
+  align-items: center;
+  gap: 18px;
+}
+
+.active__icone {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--c-fond);
+  color: var(--c-primaire);
+}
+
+.active__texte {
+  flex: 1;
+  min-width: 0;
+}
+
+.active__type {
+  font-family: var(--police-texte);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--c-texte-doux);
+}
+
+.active__nom {
+  margin-top: 2px;
+  font-family: var(--police-titre);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.active__detail {
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--c-texte-doux);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.section__tete {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px 24px;
+}
+
+.section__titre {
+  font-size: 24px;
+}
+
+.section__description {
+  max-width: 60ch;
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--c-texte-doux);
+}
+
+// boutons toutes / observation / prevision
+.filtre {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--rayon-pilule);
+  background: var(--c-fond-doux);
+}
+
+.filtre button {
+  min-height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--rayon-pilule);
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  color: var(--c-encre);
+  cursor: pointer;
+}
+
+.filtre button[aria-pressed='true'] {
+  background: var(--c-fond);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--c-encre) 14%, transparent);
+  font-weight: 600;
+}
+
+.outils {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.outil {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.outil__label {
+  font-size: 13px;
+  color: var(--c-texte-doux);
+}
+
+.outil__liste {
+  width: auto;
+  min-width: 220px;
+  height: 44px;
+  border-radius: var(--rayon-pilule);
+}
+
+.code-oaci {
+  letter-spacing: 0.06em;
+}
+
+// liste deroulante qui garde la couleur du badge du statut
+.statut {
+  border: 0;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
