@@ -10,6 +10,7 @@ import tn.climora.stationssources.exception.ResourceNotFoundException;
 import tn.climora.stationssources.repository.IStationRepository;
 import tn.climora.stationssources.web.dto.StationProcheResponse;
 import tn.climora.stationssources.web.dto.StationRequest;
+import tn.climora.stationssources.producer.StationProducer;
 
 import java.util.Comparator;
 import java.util.List;
@@ -22,6 +23,7 @@ public class StationServiceImpl implements IStationService {
 
     private final IStationRepository stationRepository;
     private final ISourceDonneesService sourceService;
+    private final StationProducer stationProducer;
 
     @Override
     public List<Station> findBySource(Long sourceId) {
@@ -56,7 +58,14 @@ public class StationServiceImpl implements IStationService {
     public Station changerStatut(Long id, StatutStation statut) {
         Station station = findById(id);
         station.setStatut(statut);
-        return stationRepository.save(station);
+        Station savedStation = stationRepository.save(station);
+        // une station qui sort du service est signalee a ms4
+        if (statut != StatutStation.EN_SERVICE) {
+            String message = "Station indisponible : " + savedStation.getNom()
+                    + " (" + savedStation.getCodeExterne() + "), statut " + statut;
+            stationProducer.envoyerNotification(message);
+        }
+        return savedStation;
     }
 
     @Override
