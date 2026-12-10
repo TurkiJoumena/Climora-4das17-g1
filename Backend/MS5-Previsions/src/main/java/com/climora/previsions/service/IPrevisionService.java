@@ -11,5 +11,7 @@ public interface IPrevisionService {
 
     PrevisionJourResponse getJour(Long villeId, LocalDate date);
 
+    void actualiser();
+
     void supprimer(Long id);
 }

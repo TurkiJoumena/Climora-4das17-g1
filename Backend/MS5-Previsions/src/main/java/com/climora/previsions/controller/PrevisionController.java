@@ -47,6 +47,7 @@ public class PrevisionController {
     @ApiResponse(responseCode = "202", description = "Actualisation acceptée")
     @PostMapping("/actualisations")
     public ResponseEntity<Void> actualiser() {
+        service.actualiser();
         return ResponseEntity.status(HttpStatus.ACCEPTED).build();
     }
 
