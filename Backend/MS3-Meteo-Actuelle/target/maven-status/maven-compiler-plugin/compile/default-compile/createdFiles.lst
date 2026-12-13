@@ -1,0 +1,10 @@
+tn\climora\meteo\controller\MeteoController.class
+tn\climora\meteo\entity\Collecte.class
+tn\climora\meteo\MeteoActuelleApplication.class
+tn\climora\meteo\repository\CollecteRepository.class
+tn\climora\meteo\enums\ConditionMeteo.class
+tn\climora\meteo\service\CollecteService.class
+tn\climora\meteo\service\MesureMeteoService.class
+tn\climora\meteo\repository\MesureMeteoRepository.class
+tn\climora\meteo\entity\MesureMeteo.class
+tn\climora\meteo\enums\StatutCollecte.class

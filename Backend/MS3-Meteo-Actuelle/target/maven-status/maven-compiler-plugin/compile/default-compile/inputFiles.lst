@@ -1,0 +1,10 @@
+C:\Users\Lenovo\Desktop\climora\Backend\MS3-Meteo-Actuelle\src\main\java\tn\climora\meteo\controller\MeteoController.java
+C:\Users\Lenovo\Desktop\climora\Backend\MS3-Meteo-Actuelle\src\main\java\tn\climora\meteo\entity\Collecte.java
+C:\Users\Lenovo\Desktop\climora\Backend\MS3-Meteo-Actuelle\src\main\java\tn\climora\meteo\entity\MesureMeteo.java
+C:\Users\Lenovo\Desktop\climora\Backend\MS3-Meteo-Actuelle\src\main\java\tn\climora\meteo\enums\ConditionMeteo.java
+C:\Users\Lenovo\Desktop\climora\Backend\MS3-Meteo-Actuelle\src\main\java\tn\climora\meteo\enums\StatutCollecte.java
+C:\Users\Lenovo\Desktop\climora\Backend\MS3-Meteo-Actuelle\src\main\java\tn\climora\meteo\MeteoActuelleApplication.java
+C:\Users\Lenovo\Desktop\climora\Backend\MS3-Meteo-Actuelle\src\main\java\tn\climora\meteo\repository\CollecteRepository.java
+C:\Users\Lenovo\Desktop\climora\Backend\MS3-Meteo-Actuelle\src\main\java\tn\climora\meteo\repository\MesureMeteoRepository.java
+C:\Users\Lenovo\Desktop\climora\Backend\MS3-Meteo-Actuelle\src\main\java\tn\climora\meteo\service\CollecteService.java
+C:\Users\Lenovo\Desktop\climora\Backend\MS3-Meteo-Actuelle\src\main\java\tn\climora\meteo\service\MesureMeteoService.java
