@@ -1,9 +1,12 @@
 
 package tn.climora.meteo.controller;
-
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import tn.climora.meteo.dto.MesureMeteoDTO;
 import tn.climora.meteo.entity.MesureMeteo;
 import tn.climora.meteo.service.MesureMeteoService;
-import org.springframework.web.bind.annotation.*;
+import tn.climora.meteo.service.MeteoMapper;
 
 import java.util.List;
 
@@ -19,40 +22,67 @@ public class MesureMeteoController {
     }
 
     @GetMapping
-    public List<MesureMeteo> getAll() {
-        return mesureService.getAllMesures();
+    public List<MesureMeteoDTO> getAll() {
+        return mesureService.getAllMesures()
+                .stream()
+                .map(mesure -> MeteoMapper.toDTO(mesure))
+                .toList();
     }
 
     @GetMapping("/{id}")
-    public MesureMeteo getById(@PathVariable String id) {
-        return mesureService.getMesureById(id);
+    public MesureMeteoDTO getById(@PathVariable String id) {
+        return MeteoMapper.toDTO(
+                mesureService.getMesureById(id)
+        );
     }
 
     @GetMapping("/ville/{villeId}")
-    public List<MesureMeteo> getByVille(@PathVariable String villeId) {
-        return mesureService.getMesuresByVille(villeId);
+    public List<MesureMeteoDTO> getByVille(
+            @PathVariable String villeId) {
+
+        return mesureService.getMesuresByVille(villeId)
+                .stream()
+                .map(mesure -> MeteoMapper.toDTO(mesure))
+                .toList();
     }
 
     @GetMapping("/collecte/{collecteId}")
-    public List<MesureMeteo> getByCollecte(@PathVariable String collecteId) {
-        return mesureService.getMesuresByCollecte(collecteId);
+    public List<MesureMeteoDTO> getByCollecte(
+            @PathVariable String collecteId) {
+
+        return mesureService.getMesuresByCollecte(collecteId)
+                .stream()
+                .map(mesure -> MeteoMapper.toDTO(mesure))
+                .toList();
     }
 
     @PostMapping
-    public MesureMeteo create(@RequestBody MesureMeteo mesure) {
-        return mesureService.createMesure(mesure);
+    @ResponseStatus(HttpStatus.CREATED)
+    public MesureMeteoDTO create(
+            @Valid @RequestBody MesureMeteoDTO dto) {
+
+        MesureMeteo entity = MeteoMapper.toEntity(dto);
+
+        return MeteoMapper.toDTO(
+                mesureService.createMesure(entity)
+        );
     }
 
     @PutMapping("/{id}")
-    public MesureMeteo update(
+    public MesureMeteoDTO update(
             @PathVariable String id,
-            @RequestBody MesureMeteo mesure) {
-        return mesureService.updateMesure(id, mesure);
+            @Valid @RequestBody MesureMeteoDTO dto) {
+
+        MesureMeteo entity = MeteoMapper.toEntity(dto);
+
+        return MeteoMapper.toDTO(
+                mesureService.updateMesure(id, entity)
+        );
     }
 
     @DeleteMapping("/{id}")
-    public String delete(@PathVariable String id) {
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable String id) {
         mesureService.deleteMesure(id);
-        return "Measurement deleted successfully";
     }
 }

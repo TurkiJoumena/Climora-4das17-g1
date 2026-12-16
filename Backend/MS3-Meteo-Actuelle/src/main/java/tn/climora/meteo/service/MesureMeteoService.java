@@ -1,6 +1,6 @@
 
 package tn.climora.meteo.service;
-
+import tn.climora.meteo.exception.ResourceNotFoundException;
 import tn.climora.meteo.entity.MesureMeteo;
 import tn.climora.meteo.repository.MesureMeteoRepository;
 import org.springframework.stereotype.Service;
@@ -25,7 +25,11 @@ public class MesureMeteoService {
     // Get measurement by ID
     public MesureMeteo getMesureById(String id) {
         return mesureRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Measurement not found: " + id));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Measurement not found: " + id
+                        )
+                );
     }
 
     // Get measurements by city
@@ -63,7 +67,9 @@ public class MesureMeteoService {
     // Delete measurement
     public void deleteMesure(String id) {
         if (!mesureRepository.existsById(id)) {
-            throw new RuntimeException("Measurement not found: " + id);
+            throw new ResourceNotFoundException(
+                    "Measurement not found: " + id
+            );
         }
 
         mesureRepository.deleteById(id);
