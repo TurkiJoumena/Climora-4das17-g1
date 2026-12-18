@@ -11,6 +11,9 @@ import tn.climora.stationssources.repository.IStationRepository;
 import tn.climora.stationssources.web.dto.StationProcheResponse;
 import tn.climora.stationssources.web.dto.StationRequest;
 import tn.climora.stationssources.producer.StationProducer;
+import tn.climora.stationssources.feignClient.VilleClient;
+import tn.climora.stationssources.web.dto.StationsVilleResponse;
+import tn.climora.stationssources.web.dto.VilleDto;
 
 import java.util.Comparator;
 import java.util.List;
@@ -24,6 +27,7 @@ public class StationServiceImpl implements IStationService {
     private final IStationRepository stationRepository;
     private final ISourceDonneesService sourceService;
     private final StationProducer stationProducer;
+    private final VilleClient villeClient;
 
     @Override
     public List<Station> findBySource(Long sourceId) {
@@ -84,6 +88,13 @@ public class StationServiceImpl implements IStationService {
                 .filter(s -> s.distanceKm() <= rayonKm)
                 .sorted(Comparator.comparing(StationProcheResponse::distanceKm))
                 .toList();
+    }
+
+    @Override
+    public StationsVilleResponse findProchesDeVille(Long villeId, double rayonKm) {
+        // appel synchrone de ms1 pour avoir les coordonnees de la ville
+        VilleDto ville = villeClient.findById(villeId);
+        return new StationsVilleResponse(ville, findProches(ville.latitude(), ville.longitude(), rayonKm));
     }
 
     private void copier(StationRequest request, Station station) {

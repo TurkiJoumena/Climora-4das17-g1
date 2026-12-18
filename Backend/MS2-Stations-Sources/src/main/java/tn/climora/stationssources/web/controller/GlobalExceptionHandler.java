@@ -10,6 +10,9 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import tn.climora.stationssources.exception.BusinessRuleException;
 import tn.climora.stationssources.exception.ResourceNotFoundException;
+import feign.FeignException;
+import feign.RetryableException;
+import feign.codec.DecodeException;
 
 import java.time.LocalDateTime;
 import java.util.Map;
@@ -45,6 +48,25 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, Object> badRequest(Exception e) {
         return corps(400, "requete invalide : " + e.getMessage());
+    }
+
+    // erreurs des appels feign vers les autres microservices
+    @ExceptionHandler(FeignException.NotFound.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public Map<String, Object> feignNotFound(FeignException.NotFound e) {
+        return corps(404, "introuvable dans l'autre microservice : " + e.getMessage());
+    }
+
+    @ExceptionHandler(DecodeException.class)
+    @ResponseStatus(HttpStatus.BAD_GATEWAY)
+    public Map<String, Object> badGateway(DecodeException e) {
+        return corps(502, "reponse illisible de l'autre microservice : " + e.getMessage());
+    }
+
+    @ExceptionHandler({RetryableException.class, FeignException.class})
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    public Map<String, Object> serviceUnavailable(FeignException e) {
+        return corps(503, "autre microservice indisponible : " + e.getMessage());
     }
 
     private Map<String, Object> corps(int statut, String message) {

@@ -7,11 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import tn.climora.stationssources.service.IStationService;
-import tn.climora.stationssources.web.dto.ChangementStatutRequest;
-import tn.climora.stationssources.web.dto.DtoMapper;
-import tn.climora.stationssources.web.dto.StationProcheResponse;
-import tn.climora.stationssources.web.dto.StationRequest;
-import tn.climora.stationssources.web.dto.StationResponse;
+import tn.climora.stationssources.web.dto.*;
 
 import java.util.List;
 
@@ -32,6 +28,16 @@ public class StationController {
             throw new IllegalArgumentException("Coordonnees ou rayon invalides");
         }
         return stationService.findProches(lat, lon, rayon);
+    }
+
+    @GetMapping("/proches/ville/{villeId}")
+    @Operation(summary = "Stations en service proches d'une ville de MS1 (appel OpenFeign)")
+    public StationsVilleResponse findProchesDeVille(@PathVariable Long villeId,
+                                                    @RequestParam(defaultValue = "100") double rayon) {
+        if (rayon <= 0) {
+            throw new IllegalArgumentException("Rayon invalide");
+        }
+        return stationService.findProchesDeVille(villeId, rayon);
     }
 
     @GetMapping("/{id}")
