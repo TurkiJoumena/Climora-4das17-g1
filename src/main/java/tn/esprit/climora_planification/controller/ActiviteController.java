@@ -4,8 +4,10 @@ package tn.esprit.climora_planification.controller;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.climora_planification.domain.entities.ActivitePlanifiee;
+import tn.esprit.climora_planification.dto.PrevisionJourResponse;
 import tn.esprit.climora_planification.services.IActivityService;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -47,5 +49,13 @@ public class ActiviteController {
     @PutMapping("/{id}/cancel")
     public ActivitePlanifiee cancelActivity(@PathVariable Long id) {
         return activityService.cancelActivity(id);
+    }
+
+    @GetMapping("/test-prevision/{villeId}/{date}")
+    public PrevisionJourResponse testPrevision(
+            @PathVariable Long villeId,
+            @PathVariable LocalDate date) {
+
+        return activityService.consulterPrevision(villeId, date);
     }
 }

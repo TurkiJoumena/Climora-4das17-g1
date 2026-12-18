@@ -14,10 +14,6 @@ public class EvaluationController {
 
     private final IEvaluationService evaluationService;
 
-    @PostMapping("/{activityId}")
-    public Evaluation evaluateActivity(@PathVariable Long activityId) {
-        return evaluationService.evaluateActivity(activityId);
-    }
 
     @GetMapping("/{activityId}")
     public List<Evaluation> findEvaluationHistory(@PathVariable Long activityId) {

@@ -3,6 +3,7 @@ package tn.esprit.climora_planification.services;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.climora_planification.domain.entities.TypeActivite;
+import tn.esprit.climora_planification.exceptions.TypeActiviteNotFoundException;
 import tn.esprit.climora_planification.repository.ITypeActiviteRepository;
 
 import java.util.List;
@@ -21,7 +22,9 @@ public class TypeActServiceImpl implements ITypeActService {
     @Override
     public TypeActivite findById(Long id) {
         return typeActiviteRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Type activité introuvable"));
+                .orElseThrow(() -> new TypeActiviteNotFoundException(
+                        "Type activité introuvable avec ID : " + id
+                ));
     }
 
     @Override
@@ -43,6 +46,7 @@ public class TypeActServiceImpl implements ITypeActService {
 
     @Override
     public void deleteById(Long id) {
-        typeActiviteRepository.deleteById(id);
+        TypeActivite type = findById(id);
+        typeActiviteRepository.delete(type);
     }
 }

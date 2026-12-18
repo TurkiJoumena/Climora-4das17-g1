@@ -1,11 +1,14 @@
+
 package tn.esprit.climora_planification.services;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.climora_planification.domain.entities.ActivitePlanifiee;
 import tn.esprit.climora_planification.domain.entities.Evaluation;
+import tn.esprit.climora_planification.domain.entities.TypeActivite;
+import tn.esprit.climora_planification.domain.enume.Verdict;
+import tn.esprit.climora_planification.exceptions.TypeActiviteNotFoundException;
 import tn.esprit.climora_planification.repository.IEvaluationRepository;
-import tn.esprit.climora_planification.repository.IActiviteRepository;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -15,20 +18,58 @@ import java.util.List;
 public class EvaluationServiceImpl implements IEvaluationService {
 
     private final IEvaluationRepository evaluationRepository;
-    private final IActiviteRepository activiteRepository;
 
     @Override
-    public Evaluation evaluateActivity(Long activityId) {
+    public Evaluation evaluateActivity(
+            ActivitePlanifiee activity,
+            Double tempMin,
+            Double tempMax,
+            Integer probabilitePluie) {
 
-        ActivitePlanifiee activity = activiteRepository.findById(activityId)
-                .orElseThrow(() -> new RuntimeException("Activité introuvable"));
+        TypeActivite type = activity.getTypeActivite();
+
+        if (type == null) {
+            throw new TypeActiviteNotFoundException(
+                    "Impossible d'évaluer : type d'activité introuvable"
+            );
+        }
+
+        int score = 0;
+
+        // Température minimale : 30 points
+        if (tempMin != null && type.getTempMin() != null
+                && tempMin >= type.getTempMin()) {
+            score += 30;
+        }
+
+        // Température maximale : 30 points
+        if (tempMax != null && type.getTempMax() != null
+                && tempMax <= type.getTempMax()) {
+            score += 30;
+        }
+
+        // Probabilité de pluie : 40 points
+        if (probabilitePluie != null
+                && type.getProbabilitePluieMax() != null
+                && probabilitePluie <= type.getProbabilitePluieMax()) {
+            score += 40;
+        }
+
+        Verdict verdict;
+
+        if (score >= 80) {
+            verdict = Verdict.FAVORABLE;
+        } else if (score >= 50) {
+            verdict = Verdict.RISQUE;
+        } else {
+            verdict = Verdict.DECONSEILLE;
+        }
 
         Evaluation evaluation = new Evaluation();
-
         evaluation.setActivite(activity);
+        evaluation.setScore(score);
+        evaluation.setVerdict(verdict);
         evaluation.setDateEvaluation(LocalDateTime.now());
-
-        // TODO : calculer le score et le verdict selon la règle métier
 
         return evaluationRepository.save(evaluation);
     }
