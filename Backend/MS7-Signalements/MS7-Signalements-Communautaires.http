@@ -1,0 +1,6 @@
+@MS7_Signalements_Communautaires_HostAddress = http://localhost:5024
+
+GET {{MS7_Signalements_Communautaires_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
