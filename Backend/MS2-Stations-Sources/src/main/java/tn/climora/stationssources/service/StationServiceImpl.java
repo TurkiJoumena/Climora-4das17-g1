@@ -11,6 +11,8 @@ import tn.climora.stationssources.repository.IStationRepository;
 import tn.climora.stationssources.web.dto.StationProcheResponse;
 import tn.climora.stationssources.web.dto.StationRequest;
 import tn.climora.stationssources.producer.StationProducer;
+import tn.climora.stationssources.producer.StationCreatedProducer;
+import tn.climora.stationssources.web.dto.StationCreatedEvent;
 import tn.climora.stationssources.feignClient.VilleClient;
 import tn.climora.stationssources.web.dto.StationsVilleResponse;
 import tn.climora.stationssources.web.dto.VilleDto;
@@ -27,6 +29,7 @@ public class StationServiceImpl implements IStationService {
     private final IStationRepository stationRepository;
     private final ISourceDonneesService sourceService;
     private final StationProducer stationProducer;
+    private final StationCreatedProducer stationCreatedProducer;
     private final VilleClient villeClient;
 
     @Override
@@ -48,7 +51,11 @@ public class StationServiceImpl implements IStationService {
         copier(request, station);
         station.setStatut(StatutStation.EN_SERVICE);
         source.ajouterStation(station);
-        return stationRepository.save(station);
+        Station saved = stationRepository.save(station);
+        // ms1 recoit la nouvelle station et cherche la ville la plus proche
+        stationCreatedProducer.publishStationCreated(
+                new StationCreatedEvent(saved.getId(), saved.getLatitude(), saved.getLongitude()));
+        return saved;
     }
 
     @Override
