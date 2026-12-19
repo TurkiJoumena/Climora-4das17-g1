@@ -50,6 +50,15 @@ public class Prevision {
         jour.setPrevision(this);
         jours.add(jour);
     }
+    public void remplacerJours(List<PrevisionJour> nouveauxJours) {
+        if (nouveauxJours.size() > NB_JOURS_MAX) {
+            throw new IllegalStateException("Une prévision contient au maximum 7 jours");
+        }
+        jours.clear();
+        for (PrevisionJour jour : nouveauxJours) {
+            ajouterJour(jour);
+        }
+    }
 
     public PrevisionJour trouverJour(LocalDate date) {
         return jours.stream()
