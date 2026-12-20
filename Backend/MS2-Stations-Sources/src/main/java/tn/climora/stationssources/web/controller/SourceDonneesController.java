@@ -79,6 +79,13 @@ public class SourceDonneesController {
         return sourceService.findVerifications(id).stream().map(DtoMapper::toResponse).toList();
     }
 
+    @PostMapping("/{id}/verifications")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Verifier une source maintenant : MS2 appelle son url de test et repond tout de suite")
+    public VerificationResponse verifier(@PathVariable Long id) {
+        return DtoMapper.toResponse(sourceService.verifier(id));
+    }
+
     private SourceResponse toResponse(SourceDonnees source) {
         return DtoMapper.toResponse(source, stationService.findBySource(source.getId()));
     }

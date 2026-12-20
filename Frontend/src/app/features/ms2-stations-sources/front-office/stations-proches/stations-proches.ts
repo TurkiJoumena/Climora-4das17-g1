@@ -3,35 +3,50 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { ApiErreur } from '@core/api/api-erreur';
-import { AFaire } from '@shared/ui/a-faire/a-faire';
 import { AlerteErreur } from '@shared/ui/alerte-erreur/alerte-erreur';
 import { EnTetePage } from '@shared/ui/en-tete-page/en-tete-page';
 import { Icone } from '@shared/ui/icone/icone';
-import { StationProche } from '../../ms2.models';
+import { StationsVille, Ville } from '../../ms2.models';
 import { StationService } from '../../station.service';
+import { VilleService } from '../../ville.service';
 
 @Component({
   selector: 'app-stations-proches',
-  imports: [ReactiveFormsModule, DecimalPipe, EnTetePage, AlerteErreur, AFaire, Icone],
+  imports: [ReactiveFormsModule, DecimalPipe, EnTetePage, AlerteErreur, Icone],
   templateUrl: './stations-proches.html',
   styleUrl: './stations-proches.scss',
 })
 export class StationsProches implements OnInit {
   private readonly service = inject(StationService);
+  private readonly villeService = inject(VilleService);
+
+  // villes de ms1, null tant qu'elles ne sont pas arrivees
+  protected readonly villes = signal<Ville[] | null>(null);
+  protected readonly erreurVilles = signal<ApiErreur | null>(null);
 
   // null tant qu'aucune recherche n'a abouti
-  protected readonly stations = signal<StationProche[] | null>(null);
+  protected readonly resultat = signal<StationsVille | null>(null);
   protected readonly erreur = signal<ApiErreur | null>(null);
 
-  // en attendant la liste des villes de ms1 : un point de depart (sousse)
   protected readonly form = inject(NonNullableFormBuilder).group({
-    latitude: [35.83, [Validators.required, Validators.min(-90), Validators.max(90)]],
-    longitude: [10.61, [Validators.required, Validators.min(-180), Validators.max(180)]],
+    villeId: [0, [Validators.required, Validators.min(1)]],
     rayon: [100, [Validators.required, Validators.min(1)]],
   });
 
   ngOnInit(): void {
-    this.chercher();
+    this.villeService.lister().subscribe({
+      next: (liste) => {
+        this.villes.set(liste);
+        this.erreurVilles.set(null);
+        // sousse par defaut si ms1 la connait, sinon la premiere ville
+        const depart = liste.find((v) => v.name.toLowerCase() === 'sousse') ?? liste[0];
+        if (depart) {
+          this.form.controls.villeId.setValue(depart.id);
+          this.chercher();
+        }
+      },
+      error: (e: ApiErreur) => this.erreurVilles.set(e),
+    });
   }
 
   chercher(): void {
@@ -40,13 +55,13 @@ export class StationsProches implements OnInit {
       return;
     }
     const v = this.form.getRawValue();
-    this.service.proches(v.latitude, v.longitude, v.rayon).subscribe({
-      next: (liste) => {
-        this.stations.set(liste);
+    this.service.prochesDeVille(v.villeId, v.rayon).subscribe({
+      next: (r) => {
+        this.resultat.set(r);
         this.erreur.set(null);
       },
       error: (e: ApiErreur) => {
-        this.stations.set(null);
+        this.resultat.set(null);
         this.erreur.set(e);
       },
     });

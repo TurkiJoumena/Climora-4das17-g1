@@ -36,7 +36,13 @@
 
 <section class="section" aria-labelledby="titre-sources">
   <div class="section__tete">
-    <h2 id="titre-sources" class="section__titre">Sources</h2>
+    <div>
+      <h2 id="titre-sources" class="section__titre">Sources</h2>
+      <p class="section__description">
+        Climora vérifie chaque source toutes les 5 minutes. Après 3 échecs de suite, la source passe
+        en dégradée et la source de secours du même type devient active.
+      </p>
+    </div>
     <div class="filtre" role="group" aria-label="Filtrer par type de données">
       <button type="button" [attr.aria-pressed]="filtre() === null" (click)="filtre.set(null)">
         Toutes
@@ -87,6 +93,11 @@
             </td>
             <td>
               <div class="tableau__actions">
+                @if (source.statut !== 'DESACTIVEE') {
+                  <button type="button" class="btn btn-discret" (click)="verifier(source)">
+                    Vérifier
+                  </button>
+                }
                 @if (source.statut === 'DISPONIBLE' || source.statut === 'DEGRADEE') {
                   <button type="button" class="btn btn-secondaire" (click)="activer(source)">
                     Activer

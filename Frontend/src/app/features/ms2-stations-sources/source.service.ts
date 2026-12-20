@@ -1,7 +1,15 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 
-import { Source, SourceRequest, SourceUpdateRequest, Station, StationRequest } from './ms2.models';
+import {
+  Source,
+  SourceRequest,
+  SourceUpdateRequest,
+  Station,
+  StationRequest,
+  TypeDonnees,
+  Verification,
+} from './ms2.models';
 
 // appels vers /api/sources, le proxy les envoie a la gateway
 @Injectable({ providedIn: 'root' })
@@ -18,6 +26,10 @@ export class SourceService {
     return this.http.get<Source>(`${this.url}/${id}`);
   }
 
+  active(type: TypeDonnees) {
+    return this.http.get<Source>(`${this.url}/active`, { params: { type } });
+  }
+
   creer(source: SourceRequest) {
     return this.http.post<Source>(this.url, source);
   }
@@ -32,5 +44,10 @@ export class SourceService {
 
   ajouterStation(sourceId: number, station: StationRequest) {
     return this.http.post<Station>(`${this.url}/${sourceId}/stations`, station);
+  }
+
+  // ms2 appelle tout de suite l'url de test de la source
+  verifier(id: number) {
+    return this.http.post<Verification>(`${this.url}/${id}/verifications`, null);
   }
 }

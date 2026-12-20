@@ -1,3 +1,33 @@
-<app-a-faire responsable="Ala (MS2)" api="/api/stations/proches" [compact]="true">
-  Station qui a mesuré cette météo, sa distance et la source active.
-</app-a-faire>
+<section class="bloc" aria-labelledby="bloc-station-titre">
+  <div class="bloc__tete">
+    <h2 id="bloc-station-titre" class="bloc__titre">Station de mesure</h2>
+    <a routerLink="/stations" class="bloc__lien">Toutes les stations</a>
+  </div>
+
+  @if (erreur(); as e) {
+    <p class="texte-doux">{{ e.message }}</p>
+  }
+
+  @if (charge()) {
+    @if (station(); as s) {
+      <div class="station">
+        <span class="station__icone" aria-hidden="true"
+          ><app-icone nom="antenne" [taille]="22"
+        /></span>
+        <div>
+          <p class="station__nom">
+            {{ s.nom }} <span class="station__code">{{ s.codeExterne }}</span>
+          </p>
+          <p class="station__detail">
+            À {{ s.distanceKm | number: '1.1-1' }} km de {{ ville.nom }}
+          </p>
+        </div>
+      </div>
+    } @else {
+      <p class="texte-doux">Aucune station en service à moins de 100 km de {{ ville.nom }}.</p>
+    }
+    <p class="station__source">
+      Source active : <strong>{{ source()?.nom }}</strong>
+    </p>
+  }
+</section>

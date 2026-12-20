@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 
-import { Station, StationProche, StationRequest, StatutStation } from './ms2.models';
+import { Station, StationProche, StationRequest, StationsVille, StatutStation } from './ms2.models';
 
 // appels vers /api/stations
 @Injectable({ providedIn: 'root' })
@@ -11,6 +11,13 @@ export class StationService {
 
   proches(lat: number, lon: number, rayon: number) {
     return this.http.get<StationProche[]>(`${this.url}/proches`, { params: { lat, lon, rayon } });
+  }
+
+  // ms2 demande la ville a ms1 (openfeign) puis cherche les stations autour
+  prochesDeVille(villeId: number, rayon: number) {
+    return this.http.get<StationsVille>(`${this.url}/proches/ville/${villeId}`, {
+      params: { rayon },
+    });
   }
 
   trouver(id: number) {

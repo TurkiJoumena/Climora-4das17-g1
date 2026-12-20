@@ -37,6 +37,28 @@ export interface StationProche {
   distanceKm: number;
 }
 
+// ville telle que ms1 la renvoie, avec les noms de son json
+export interface Ville {
+  id: number;
+  name: string;
+  country: string;
+  latitude: number;
+  longitude: number;
+}
+
+// reponse de /api/stations/proches/ville/{villeId}
+export interface StationsVille {
+  ville: Ville;
+  stations: StationProche[];
+}
+
+export interface Verification {
+  id: number;
+  dateVerification: string;
+  disponible: boolean;
+  tempsReponseMs: number;
+}
+
 export interface SourceRequest {
   nom: string;
   urlApi: string;

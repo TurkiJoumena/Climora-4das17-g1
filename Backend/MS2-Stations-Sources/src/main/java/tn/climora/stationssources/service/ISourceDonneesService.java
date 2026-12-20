@@ -23,4 +23,6 @@ public interface ISourceDonneesService {
     SourceDonnees activer(Long id);
 
     List<VerificationSource> findVerifications(Long sourceId);
+
+    VerificationSource verifier(Long id);
 }

@@ -1,8 +1,12 @@
 package tn.climora.stationssources.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 import tn.climora.stationssources.domain.SourceDonnees;
 import tn.climora.stationssources.domain.VerificationSource;
 import tn.climora.stationssources.domain.enums.StatutSource;
@@ -14,14 +18,25 @@ import tn.climora.stationssources.repository.IVerificationSourceRepository;
 import tn.climora.stationssources.web.dto.SourceRequest;
 import tn.climora.stationssources.web.dto.SourceUpdateRequest;
 
+import java.net.URI;
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class SourceDonneesServiceImpl implements ISourceDonneesService {
 
+    // une source passe en DEGRADEE apres 3 echecs de suite
+    private static final int ECHECS_AVANT_DEGRADATION = 3;
+
     private final ISourceDonneesRepository sourceRepository;
     private final IVerificationSourceRepository verificationRepository;
+
+    // client http de la supervision : chaque url de test a 5 secondes pour repondre
+    private final RestClient client = RestClient.builder()
+            .requestFactory(fabriqueAvecDelais())
+            .build();
 
     @Override
     public List<SourceDonnees> findAll() {
@@ -104,5 +119,89 @@ public class SourceDonneesServiceImpl implements ISourceDonneesService {
     public List<VerificationSource> findVerifications(Long sourceId) {
         findById(sourceId);
         return verificationRepository.findTop50BySourceIdOrderByDateVerificationDesc(sourceId);
+    }
+
+    // appel synchrone de l'url de test, utilise par la supervision et par l'admin
+    @Override
+    @Transactional
+    public VerificationSource verifier(Long id) {
+        SourceDonnees source = findById(id);
+        if (source.getStatut() == StatutSource.DESACTIVEE) {
+            throw new BusinessRuleException("Une source desactivee n'est pas verifiee");
+        }
+
+        long debut = System.currentTimeMillis();
+        boolean disponible = repond(source.getUrlTest());
+        int duree = (int) (System.currentTimeMillis() - debut);
+
+        VerificationSource verification = new VerificationSource();
+        verification.setDateVerification(LocalDateTime.now());
+        verification.setDisponible(disponible);
+        verification.setTempsReponseMs(duree);
+        verification.setSource(source);
+        verificationRepository.save(verification);
+        System.out.println("Verification de " + source.getNom() + " : "
+                + (disponible ? "disponible" : "indisponible") + " (" + duree + " ms)");
+
+        if (disponible && source.getStatut() == StatutSource.DEGRADEE) {
+            // elle repond de nouveau : elle redevient une source de secours
+            source.setStatut(StatutSource.DISPONIBLE);
+            sourceRepository.save(source);
+        } else if (!disponible && echecsDeSuite(source.getId())) {
+            degrader(source);
+        }
+        return verification;
+    }
+
+    private boolean repond(String url) {
+        if (url == null || url.isBlank()) {
+            return false;
+        }
+        try {
+            ResponseEntity<Void> reponse = client.get().uri(URI.create(url)).retrieve().toBodilessEntity();
+            return reponse.getStatusCode().is2xxSuccessful();
+        } catch (RestClientException | IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    private boolean echecsDeSuite(Long sourceId) {
+        List<VerificationSource> dernieres = verificationRepository.findTop3BySourceIdOrderByIdDesc(sourceId);
+        return dernieres.size() == ECHECS_AVANT_DEGRADATION
+                && dernieres.stream().noneMatch(v -> Boolean.TRUE.equals(v.getDisponible()));
+    }
+
+    // si la source en panne etait active, la source de secours du meme type la remplace (priorite la plus petite)
+    private void degrader(SourceDonnees source) {
+        if (source.getStatut() == StatutSource.DEGRADEE) {
+            return;
+        }
+        if (source.estActive()) {
+            List<SourceDonnees> secours = sourceRepository
+                    .findByTypeDonneesAndStatutOrderByPrioriteAsc(source.getTypeDonnees(), StatutSource.DISPONIBLE);
+            if (secours.isEmpty()) {
+                // sans secours on la garde active, sinon ms3 et ms5 n'auraient plus aucune source
+                System.out.println("Aucune source de secours " + source.getTypeDonnees() + ", "
+                        + source.getNom() + " reste active");
+                return;
+            }
+            SourceDonnees remplacante = secours.get(0);
+            source.marquerDegradee();
+            sourceRepository.save(source);
+            remplacante.activer();
+            sourceRepository.save(remplacante);
+            System.out.println("Bascule automatique " + source.getTypeDonnees() + " : "
+                    + source.getNom() + " -> " + remplacante.getNom());
+            return;
+        }
+        source.marquerDegradee();
+        sourceRepository.save(source);
+    }
+
+    private static SimpleClientHttpRequestFactory fabriqueAvecDelais() {
+        SimpleClientHttpRequestFactory fabrique = new SimpleClientHttpRequestFactory();
+        fabrique.setConnectTimeout(Duration.ofSeconds(5));
+        fabrique.setReadTimeout(Duration.ofSeconds(5));
+        return fabrique;
     }
 }

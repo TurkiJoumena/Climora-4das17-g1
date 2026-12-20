@@ -105,6 +105,23 @@ export class Sources implements OnInit {
     });
   }
 
+  // ms2 appelle l'url de test tout de suite ; apres 3 echecs de suite la source passe en degradee
+  verifier(source: Source): void {
+    this.sourceService.verifier(source.id).subscribe({
+      next: (v) => {
+        if (v.disponible) {
+          this.toasts.succes(`${source.nom} répond (${v.tempsReponseMs} ms).`);
+        } else {
+          this.toasts.erreur(
+            `${source.nom} ne répond pas. Après 3 échecs de suite, elle passe en dégradée et la source de secours prend le relais.`,
+          );
+        }
+        this.charger();
+      },
+      error: (e: ApiErreur) => this.toasts.erreur(e.message),
+    });
+  }
+
   choisirSource(id: string): void {
     this.sourceChoisieId.set(Number(id));
   }

@@ -54,19 +54,22 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(FeignException.NotFound.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public Map<String, Object> feignNotFound(FeignException.NotFound e) {
-        return corps(404, "introuvable dans l'autre microservice : " + e.getMessage());
+        System.out.println("Appel feign en echec : " + e.getMessage());
+        return corps(404, "Ville introuvable");
     }
 
     @ExceptionHandler(DecodeException.class)
     @ResponseStatus(HttpStatus.BAD_GATEWAY)
     public Map<String, Object> badGateway(DecodeException e) {
-        return corps(502, "reponse illisible de l'autre microservice : " + e.getMessage());
+        System.out.println("Appel feign en echec : " + e.getMessage());
+        return corps(502, "Le service des villes ne fonctionne pas correctement pour le moment");
     }
 
     @ExceptionHandler({RetryableException.class, FeignException.class})
     @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
     public Map<String, Object> serviceUnavailable(FeignException e) {
-        return corps(503, "autre microservice indisponible : " + e.getMessage());
+        System.out.println("Appel feign en echec : " + e.getMessage());
+        return corps(503, "Le service des villes est indisponible pour le moment");
     }
 
     private Map<String, Object> corps(int statut, String message) {
