@@ -31,3 +31,7 @@ build/
 
 ### VS Code ###
 .vscode/
+
+secrets.properties
+ms4-fichiers.txt
+ms4-fichiers2.txt

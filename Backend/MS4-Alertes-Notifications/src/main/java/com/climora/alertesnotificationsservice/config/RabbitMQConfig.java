@@ -6,10 +6,10 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class RabbitMQConfig {
 
-    public static final String PLANIFICATION_QUEUE = "planificationQueue";
+    public static final String ALERTE_QUEUE = "alerteQueue";
 
     @Bean
-    public Queue planificationQueue() {
-        return new Queue(PLANIFICATION_QUEUE, true);
+    public Queue alerteQueue() {
+        return new Queue(ALERTE_QUEUE, true);
     }
 }

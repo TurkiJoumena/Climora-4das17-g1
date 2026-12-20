@@ -14,4 +14,6 @@ public interface IRegleAlerteRepository extends MongoRepository<RegleAlerte, Str
     Optional<RegleAlerte> findByIdAndUserId(String id, String userId);
 
     List<RegleAlerte> findByVilleIdAndTypeMesureAndActiveTrue(Long villeId, TypeMesure typeMesure);
+
+    boolean existsByUserIdAndVilleIdAndTypeMesure(String userId, Long villeId, TypeMesure typeMesure);
 }
