@@ -1,15 +1,16 @@
 import { Routes } from '@angular/router';
 
+import { adminGuard } from './core/auth/admin.guard';
 import { AdminLayout } from './core/layout/admin-layout/admin-layout';
 import { FrontLayout } from './core/layout/front-layout/front-layout';
 
 // chaque microservice declare ses pages dans son fichier msX.routes.ts
 export const routes: Routes = [
   {
-    // back office : onglets d'administration
-    // en seance 8, ajouter ici un canActivate qui exige le role ADMIN (keycloak)
+    // back office : onglets d'administration, reserve au role ADMIN (keycloak)
     path: 'admin',
     component: AdminLayout,
+    canActivate: [adminGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'villes' },
       { path: 'villes', loadChildren: () => import('./features/ms1-localisation/ms1.routes').then((m) => m.ms1AdminRoutes) },

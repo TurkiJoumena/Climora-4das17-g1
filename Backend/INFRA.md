@@ -1,12 +1,13 @@
 # Infrastructure commune de Climora (branche `infra`)
 
-Cette branche réunit ce que tous les services partagent : Eureka, la Gateway et le realm Keycloak. Elle part de `main` et ne contient aucun microservice : chacun garde son code sur sa branche.
+Cette branche réunit ce que tous les services partagent : Eureka, la Gateway, le realm Keycloak et la connexion dans le front. Elle part de `main` et ne contient aucun microservice : chacun garde son code sur sa branche.
 
 | Dossier | Rôle | Port |
 |---|---|---|
 | `Backend/eureka` | Annuaire des services (celui de Hanin, inchangé) | 8761 |
 | `Backend/Gateway` | Porte d'entrée unique : routes vers les 7 services, contrôle du jeton, Swagger commun | 8080 |
 | `Backend/keycloak/climora-realm.json` | Realm `climora` à importer : rôles `ADMIN` et `USER`, client `climora-front` | 8180 |
+| `Frontend/src/app/core/auth` | Connexion dans le front : page de Keycloak, garde de l'administration, jeton ajouté aux appels `/api` | 4200 |
 
 ## Décisions de l'équipe (sondages du 20 décembre)
 
@@ -35,6 +36,16 @@ Cette branche réunit ce que tous les services partagent : Eureka, la Gateway et
 - Tout ce qui n'est pas marqué « oui » demande un jeton valide du realm `climora`, sinon la Gateway répond 401. La Gateway transmet ensuite le jeton au service, qui vérifie le rôle (`hasRole("ADMIN")`, etc.).
 - Les appels OpenFeign entre services ne passent pas par la Gateway : ils vont directement d'un service à l'autre grâce à Eureka. C'est pour ça que les GET utilisés par les autres restent publics dans chaque service.
 - Swagger commun : `http://localhost:8080/swagger-ui.html`, une entrée par service. Le service doit exposer `/v3/api-docs` sans jeton.
+
+## Connexion dans le front
+
+- Le bouton « Se connecter » de l'en-tête envoie sur la page de connexion de Keycloak (Authorization Code + PKCE, client `climora-front`), puis revient sur Climora.
+- Une fois connecté : le nom apparaît dans le menu du compte, avec « Se déconnecter ». Le jeton est ajouté tout seul à chaque appel `/api/...` : rien à faire dans vos services Angular.
+- Le menu Administration et les pages `/admin/...` sont réservés au rôle `ADMIN`. Un visiteur est envoyé sur la page de connexion, un `USER` revient à l'accueil avec un message.
+- Dans vos pages, `inject(Session)` (`core/auth/session.ts`) donne `connecte()`, `nom()` et `estAdmin()`, par exemple pour n'afficher un bouton qu'à l'administrateur.
+- Fichiers : `core/auth/keycloak.ts` (configuration), `core/auth/session.ts`, `core/auth/admin.guard.ts`, l'en-tête (`core/layout/en-tete`) et `public/silent-check-sso.html`.
+- Pour lancer : `npm ci` dans `Frontend` (nouvelles dépendances `keycloak-angular` et `keycloak-js`), puis `npx ng serve`.
+- Si vous avez créé le client `climora-front` à la main : Clients → climora-front → Valid post logout redirect URIs : `http://localhost:4200/*`. Sinon la déconnexion reste bloquée sur une page de Keycloak.
 
 ## Utiliser la branche
 
@@ -99,6 +110,5 @@ Si votre nom ou vos chemins diffèrent du tableau, dites-le : on corrige la rout
 ## Ce qui manque encore
 
 - `docker-compose.yml` : après l'atelier Docker Compose. Chacun fournit son Dockerfile, un jar qui se construit, et les infos de sa base (image, port, nom, utilisateur).
-- La connexion dans le front (Authorization Code + PKCE avec `keycloak-angular`) : PR séparée dans `Frontend/src/app/core`. Le client `climora-front` est déjà prêt pour ça.
 - Config Server : en attente de la réponse du prof.
 - CORS : inutile tant que le front passe par le proxy d'Angular ; à revoir avec le docker-compose.
