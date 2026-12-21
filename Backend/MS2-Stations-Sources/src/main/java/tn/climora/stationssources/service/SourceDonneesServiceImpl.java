@@ -13,8 +13,10 @@ import tn.climora.stationssources.domain.enums.StatutSource;
 import tn.climora.stationssources.domain.enums.TypeDonnees;
 import tn.climora.stationssources.exception.BusinessRuleException;
 import tn.climora.stationssources.exception.ResourceNotFoundException;
+import tn.climora.stationssources.producer.SourceActiveProducer;
 import tn.climora.stationssources.repository.ISourceDonneesRepository;
 import tn.climora.stationssources.repository.IVerificationSourceRepository;
+import tn.climora.stationssources.web.dto.SourceActiveChangedEvent;
 import tn.climora.stationssources.web.dto.SourceRequest;
 import tn.climora.stationssources.web.dto.SourceUpdateRequest;
 
@@ -32,6 +34,7 @@ public class SourceDonneesServiceImpl implements ISourceDonneesService {
 
     private final ISourceDonneesRepository sourceRepository;
     private final IVerificationSourceRepository verificationRepository;
+    private final SourceActiveProducer sourceActiveProducer;
 
     // client http de la supervision : chaque url de test a 5 secondes pour repondre
     private final RestClient client = RestClient.builder()
@@ -106,13 +109,17 @@ public class SourceDonneesServiceImpl implements ISourceDonneesService {
         if (source.estActive()) {
             return source;
         }
-        sourceRepository.findByTypeDonneesAndStatut(source.getTypeDonnees(), StatutSource.ACTIVE)
-                .ifPresent(ancienne -> {
-                    ancienne.setStatut(StatutSource.DISPONIBLE);
-                    sourceRepository.save(ancienne);
-                });
+        SourceDonnees ancienne = sourceRepository
+                .findByTypeDonneesAndStatut(source.getTypeDonnees(), StatutSource.ACTIVE)
+                .orElse(null);
+        if (ancienne != null) {
+            ancienne.setStatut(StatutSource.DISPONIBLE);
+            sourceRepository.save(ancienne);
+        }
         source.activer();
-        return sourceRepository.save(source);
+        SourceDonnees activee = sourceRepository.save(source);
+        prevenirChangement(activee, ancienne, "ACTIVATION_ADMIN");
+        return activee;
     }
 
     @Override
@@ -192,10 +199,25 @@ public class SourceDonneesServiceImpl implements ISourceDonneesService {
             sourceRepository.save(remplacante);
             System.out.println("Bascule automatique " + source.getTypeDonnees() + " : "
                     + source.getNom() + " -> " + remplacante.getNom());
+            prevenirChangement(remplacante, source, "BASCULE_AUTOMATIQUE");
             return;
         }
         source.marquerDegradee();
         sourceRepository.save(source);
+    }
+
+    // ms3 ou ms5 apprend tout de suite quelle source utiliser, sans attendre son prochain appel
+    private void prevenirChangement(SourceDonnees nouvelle, SourceDonnees ancienne, String raison) {
+        sourceActiveProducer.publierChangement(new SourceActiveChangedEvent(
+                nouvelle.getTypeDonnees(),
+                nouvelle.getId(),
+                nouvelle.getNom(),
+                nouvelle.getUrlApi(),
+                nouvelle.getModeAcces(),
+                ancienne != null ? ancienne.getId() : null,
+                ancienne != null ? ancienne.getNom() : null,
+                raison,
+                LocalDateTime.now()));
     }
 
     private static SimpleClientHttpRequestFactory fabriqueAvecDelais() {
