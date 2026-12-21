@@ -4,6 +4,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/ro
 import { filter, map } from 'rxjs';
 
 import { Icone } from '../../../shared/ui/icone/icone';
+import { Session } from '../../auth/session';
 import { MENU_ADMIN, MENU_PRINCIPAL } from '../../navigation';
 
 @Component({
@@ -19,6 +20,8 @@ export class EnTete {
   protected readonly menuPrincipal = MENU_PRINCIPAL;
   protected readonly menuAdmin = MENU_ADMIN;
   protected readonly menuOuvert = signal(false);
+  protected readonly compteOuvert = signal(false);
+  protected readonly session = inject(Session);
 
   private readonly url = toSignal(
     this.router.events.pipe(
@@ -31,14 +34,26 @@ export class EnTete {
   protected readonly dansAdmin = computed(() => this.url().startsWith('/admin'));
 
   basculerMenu(): void {
+    this.compteOuvert.set(false);
     this.menuOuvert.update((ouvert) => !ouvert);
+  }
+
+  basculerCompte(): void {
+    this.menuOuvert.set(false);
+    this.compteOuvert.update((ouvert) => !ouvert);
   }
 
   fermerMenu(): void {
     this.menuOuvert.set(false);
+    this.compteOuvert.set(false);
   }
 
-  // ferme le menu administration au clic ailleurs ou avec echap
+  seDeconnecter(): void {
+    this.fermerMenu();
+    this.session.seDeconnecter();
+  }
+
+  // ferme les menus au clic ailleurs ou avec echap
   @HostListener('document:click', ['$event'])
   clicAilleurs(event: MouseEvent): void {
     if (!this.hote.nativeElement.contains(event.target as Node)) {

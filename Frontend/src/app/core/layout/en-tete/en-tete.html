@@ -28,36 +28,57 @@
         <input id="recherche-ville" type="search" placeholder="Rechercher une ville" class="recherche__champ" />
       </form>
 
-      <div class="menu-admin">
-        <button
-          type="button"
-          class="menu-admin__bouton"
-          [class.actif]="dansAdmin()"
-          [attr.aria-expanded]="menuOuvert()"
-          aria-controls="menu-admin-liste"
-          (click)="basculerMenu()"
-        >
-          Administration
-          <app-icone nom="chevron-bas" [taille]="16" />
-        </button>
-        @if (menuOuvert()) {
-          <ul id="menu-admin-liste" class="menu-admin__liste">
-            @for (lien of menuAdmin; track lien.chemin) {
-              <li>
-                <a [routerLink]="lien.chemin" routerLinkActive="actif" (click)="fermerMenu()">{{ lien.libelle }}</a>
-              </li>
-            }
-          </ul>
-        }
-      </div>
+      @if (session.estAdmin()) {
+        <div class="menu-admin">
+          <button
+            type="button"
+            class="menu-admin__bouton"
+            [class.actif]="dansAdmin()"
+            [attr.aria-expanded]="menuOuvert()"
+            aria-controls="menu-admin-liste"
+            (click)="basculerMenu()"
+          >
+            Administration
+            <app-icone nom="chevron-bas" [taille]="16" />
+          </button>
+          @if (menuOuvert()) {
+            <ul id="menu-admin-liste" class="menu-admin__liste">
+              @for (lien of menuAdmin; track lien.chemin) {
+                <li>
+                  <a [routerLink]="lien.chemin" routerLinkActive="actif" (click)="fermerMenu()">{{ lien.libelle }}</a>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      }
 
       <a routerLink="/notifications" routerLinkActive="actif" class="btn-icone" aria-label="Notifications">
         <app-icone nom="cloche" />
       </a>
-      <!-- compte de l'utilisateur, a brancher sur keycloak (seance 8) -->
-      <button type="button" class="btn-icone btn-icone--plein" aria-label="Mon compte">
-        <app-icone nom="utilisateur" />
-      </button>
+      <!-- compte de l'utilisateur : connexion sur la page de keycloak -->
+      @if (session.connecte()) {
+        <div class="menu-compte">
+          <button
+            type="button"
+            class="btn-icone btn-icone--plein"
+            aria-label="Mon compte"
+            [attr.aria-expanded]="compteOuvert()"
+            aria-controls="menu-compte-liste"
+            (click)="basculerCompte()"
+          >
+            <app-icone nom="utilisateur" />
+          </button>
+          @if (compteOuvert()) {
+            <div id="menu-compte-liste" class="menu-compte__liste">
+              <p class="menu-compte__nom">{{ session.nom() }}</p>
+              <button type="button" class="menu-compte__action" (click)="seDeconnecter()">Se déconnecter</button>
+            </div>
+          }
+        </div>
+      } @else {
+        <button type="button" class="btn btn-primaire" (click)="session.seConnecter()">Se connecter</button>
+      }
     </div>
   </div>
 </header>
