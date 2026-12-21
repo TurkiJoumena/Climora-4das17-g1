@@ -1,0 +1,9 @@
+<section class="bloc" aria-labelledby="semaine-titre">
+  <div class="bloc__tete">
+    <h2 id="semaine-titre" class="bloc__titre">Cette semaine</h2>
+    <a routerLink="/previsions" class="bloc__lien">Toutes les prévisions</a>
+  </div>
+  <app-a-faire responsable="Hanin (MS5)" api="/api/previsions">
+    Prévisions des 7 prochains jours : temps, maximum, minimum et pluie.
+  </app-a-faire>
+</section>
