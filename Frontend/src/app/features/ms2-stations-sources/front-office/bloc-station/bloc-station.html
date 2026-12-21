@@ -23,6 +23,10 @@
           </p>
         </div>
       </div>
+    } @else if (source()?.modeAcces === 'COORDONNEES') {
+      <p class="texte-doux">
+        Mesures prises à partir des coordonnées de {{ ville.nom }}, sans station.
+      </p>
     } @else {
       <p class="texte-doux">Aucune station en service à moins de 100 km de {{ ville.nom }}.</p>
     }

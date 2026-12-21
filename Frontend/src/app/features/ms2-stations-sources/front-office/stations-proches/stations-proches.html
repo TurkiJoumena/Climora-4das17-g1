@@ -74,7 +74,14 @@
           </tr>
         } @empty {
           <tr>
-            <td colspan="3" class="texte-doux">Aucune station en service dans ce rayon.</td>
+            @if (parCoordonnees()) {
+              <td colspan="3" class="texte-doux">
+                Les mesures viennent en ce moment de <strong>{{ sourceActive()?.nom }}</strong>, qui
+                mesure à partir des coordonnées de la ville : aucune station n'est utilisée.
+              </td>
+            } @else {
+              <td colspan="3" class="texte-doux">Aucune station en service dans ce rayon.</td>
+            }
           </tr>
         }
       </tbody>
