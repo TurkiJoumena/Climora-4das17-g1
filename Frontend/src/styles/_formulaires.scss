@@ -1,0 +1,121 @@
+// champs de formulaire
+.champ {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.champ__label {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.champ__controle {
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--c-bord-champ);
+  border-radius: var(--rayon-champ);
+  background: var(--c-fond);
+  font: inherit;
+  font-size: 15px;
+  color: var(--c-encre);
+}
+
+textarea.champ__controle {
+  height: auto;
+  min-height: 120px;
+  padding-block: 12px;
+  resize: vertical;
+}
+
+.champ__controle--court {
+  width: 140px;
+}
+
+// champ en erreur : aria-invalid ou formulaire reactif touche et invalide
+.champ__controle[aria-invalid='true'],
+.champ__controle.ng-invalid.ng-touched {
+  border: 2px solid var(--c-danger);
+}
+
+.champ__aide {
+  font-size: 14px;
+  color: var(--c-texte-doux);
+}
+
+.champ__erreur {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--c-danger);
+}
+
+// choix sous forme de cartes (boutons radio)
+.choix {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.choix legend {
+  margin-bottom: 10px;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.choix__cartes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.choix__carte {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 2px solid #dce3ee;
+  border-radius: 16px;
+  background: var(--c-fond);
+  cursor: pointer;
+}
+
+.choix__carte:has(input:checked) {
+  border-color: var(--c-primaire);
+  background: var(--c-fond-doux);
+}
+
+.choix__carte input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 3px 0 0;
+  accent-color: var(--c-primaire);
+}
+
+.choix__titre {
+  display: block;
+  font-weight: 600;
+}
+
+.choix__description {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--c-texte-doux);
+}
+
+.formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 760px;
+}
+
+.formulaire__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}

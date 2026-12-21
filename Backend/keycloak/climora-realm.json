@@ -1,0 +1,30 @@
+{
+  "realm": "climora",
+  "displayName": "Climora",
+  "enabled": true,
+  "roles": {
+    "realm": [
+      { "name": "ADMIN", "description": "Administrateur de Climora" },
+      { "name": "USER", "description": "Utilisateur connecté" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "climora-front",
+      "name": "Climora (front Angular)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["http://localhost:4200/*"],
+      "webOrigins": ["http://localhost:4200"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:4200/*"
+      }
+    }
+  ]
+}
