@@ -21,11 +21,15 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
+                // Actuator, Swagger et page d'erreur
                 .requestMatchers("/actuator/**", "/v3/api-docs/**",
-                    "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                    "/swagger-ui/**", "/swagger-ui.html", "/error").permitAll()
+                // Consultations publiques
                 .requestMatchers(HttpMethod.GET, "/api/previsions/**").permitAll()
+                // Administration
                 .requestMatchers(HttpMethod.POST, "/api/previsions/actualisations").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/previsions/**").hasRole("ADMIN")
+                // Tout le reste exige un jeton valide
                 .anyRequest().authenticated())
             .oauth2ResourceServer(oauth2 -> oauth2
                 .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));
