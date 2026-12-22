@@ -8,6 +8,7 @@ import java.util.Comparator;
 import java.util.List;
 
 public record PrevisionResponse(
+    Long id,
     Long villeId,
     LocalDateTime dateGeneration,
     List<PrevisionJourResponse> jours) {
@@ -17,6 +18,6 @@ public record PrevisionResponse(
             .sorted(Comparator.comparing(PrevisionJour::getDate))
             .map(PrevisionJourResponse::from)
             .toList();
-        return new PrevisionResponse(prevision.getVilleId(), prevision.getDateGeneration(), jours);
+        return new PrevisionResponse(prevision.getId(), prevision.getVilleId(), prevision.getDateGeneration(), jours);
     }
 }

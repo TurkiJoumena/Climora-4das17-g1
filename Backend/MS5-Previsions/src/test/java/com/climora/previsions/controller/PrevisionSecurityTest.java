@@ -60,7 +60,7 @@ class PrevisionSecurityTest {
     @Test
     void consultationPubliqueSansJeton() throws Exception {
         when(service.getPrevisionsVille(1L))
-            .thenReturn(new PrevisionResponse(1L, LocalDateTime.now(), List.of()));
+            .thenReturn(new PrevisionResponse(1L, 1L, LocalDateTime.now(), List.of()));
 
         mockMvc.perform(get("/api/previsions/villes/1")).andExpect(status().isOk());
     }
