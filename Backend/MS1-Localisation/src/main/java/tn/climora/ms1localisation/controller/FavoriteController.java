@@ -2,9 +2,10 @@
 package tn.climora.ms1localisation.controller;
 
 import jakarta.validation.Valid;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import tn.climora.ms1localisation.dto.FavoriteRequest;
@@ -23,34 +24,40 @@ public class FavoriteController {
         this.favoriteService = favoriteService;
     }
 
-    // POST /api/favoris
+    // Ajouter un favori pour l'utilisateur connecté
     @PostMapping
     public ResponseEntity<Favorite> addFavorite(
-            @Valid @RequestBody FavoriteRequest request) {
+            @Valid @RequestBody FavoriteRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
 
-        Favorite favorite = favoriteService.addFavorite(request);
+        String userId = jwt.getSubject();
 
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(favorite);
+        Favorite favorite = favoriteService.addFavorite(request, userId);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(favorite);
     }
 
-    // GET /api/favoris?userId=user1
+    // Récupérer uniquement les favoris de l'utilisateur connecté
     @GetMapping
     public ResponseEntity<List<Favorite>> getFavorites(
-            @RequestParam String userId) {
+            @AuthenticationPrincipal Jwt jwt) {
+
+        String userId = jwt.getSubject();
 
         return ResponseEntity.ok(
                 favoriteService.getFavoritesByUser(userId)
         );
     }
 
-    // DELETE /api/favoris/{id}
+    // Supprimer un favori appartenant à l'utilisateur connecté
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteFavorite(
-            @PathVariable Long id) {
+            @PathVariable Long id,
+            @AuthenticationPrincipal Jwt jwt) {
 
-        favoriteService.deleteFavorite(id);
+        String userId = jwt.getSubject();
+
+        favoriteService.deleteFavorite(id, userId);
 
         return ResponseEntity.noContent().build();
     }

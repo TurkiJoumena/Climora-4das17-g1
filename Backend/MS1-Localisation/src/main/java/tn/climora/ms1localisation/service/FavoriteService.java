@@ -28,7 +28,8 @@ public class FavoriteService {
         this.cityRepository = cityRepository;
     }
 
-    public Favorite addFavorite(FavoriteRequest request) {
+    // Ajouter un favori pour l'utilisateur connecté
+    public Favorite addFavorite(FavoriteRequest request, String userId) {
 
         City city = cityRepository.findById(request.cityId())
                 .orElseThrow(() -> new ResponseStatusException(
@@ -38,7 +39,7 @@ public class FavoriteService {
 
         boolean alreadyExists =
                 favoriteRepository.existsByUserIdAndCity_Id(
-                        request.userId(),
+                        userId,
                         request.cityId()
                 );
 
@@ -50,31 +51,42 @@ public class FavoriteService {
         }
 
         Favorite favorite = new Favorite();
-        favorite.setUserId(request.userId());
+
+        // Identifiant provenant du JWT Keycloak
+        favorite.setUserId(userId);
+
         favorite.setDateAjout(LocalDate.now());
         favorite.setCity(city);
 
         return favoriteRepository.save(favorite);
     }
 
+    // Récupérer uniquement les favoris de l'utilisateur connecté
     public List<Favorite> getFavoritesByUser(String userId) {
+
         return favoriteRepository.findByUserIdOrderByDateAjoutDesc(userId);
     }
 
-    public Favorite getFavoriteById(Long id) {
-        return favoriteRepository.findById(id)
+    // Récupérer un favori appartenant à l'utilisateur connecté
+    public Favorite getFavoriteById(Long id, String userId) {
+
+        return favoriteRepository.findByIdAndUserId(id, userId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Favori introuvable"
                 ));
     }
 
-    public void deleteFavorite(Long id) {
-        Favorite favorite = getFavoriteById(id);
+    // Supprimer uniquement un favori appartenant à l'utilisateur connecté
+    public void deleteFavorite(Long id, String userId) {
+
+        Favorite favorite = getFavoriteById(id, userId);
+
         favoriteRepository.delete(favorite);
     }
 
-    public List<City> getFollowedCities() {
-        return favoriteRepository.findFollowedCities();
+    public List<City> getFollowedCities(String userId) {
+
+        return favoriteRepository.findFollowedCitiesByUser(userId);
     }
 }

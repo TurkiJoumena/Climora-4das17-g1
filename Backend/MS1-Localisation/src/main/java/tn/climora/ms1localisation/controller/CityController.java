@@ -12,7 +12,8 @@ import tn.climora.ms1localisation.service.CityService;
 import tn.climora.ms1localisation.service.FavoriteService;
 
 import java.util.List;
-
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 @RestController
 @RequestMapping("/api/villes")
 public class CityController {
@@ -40,10 +41,13 @@ public class CityController {
 
     // GET /api/villes/suivies
     @GetMapping("/suivies")
-    public ResponseEntity<List<City>> getFollowedCities() {
+    public ResponseEntity<List<City>> getFollowedCities(
+            @AuthenticationPrincipal Jwt jwt) {
+
+        String userId = jwt.getSubject();
 
         return ResponseEntity.ok(
-                favoriteService.getFollowedCities()
+                favoriteService.getFollowedCities(userId)
         );
     }
 
