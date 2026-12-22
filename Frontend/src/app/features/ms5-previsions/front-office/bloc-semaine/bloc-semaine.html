@@ -3,7 +3,27 @@
     <h2 id="semaine-titre" class="bloc__titre">Cette semaine</h2>
     <a routerLink="/previsions" class="bloc__lien">Toutes les prévisions</a>
   </div>
-  <app-a-faire responsable="Hanin (MS5)" api="/api/previsions">
-    Prévisions des 7 prochains jours : temps, maximum, minimum et pluie.
-  </app-a-faire>
+
+  @if (p.chargement()) {
+  <p class="texte-doux" aria-live="polite">Chargement des prévisions…</p>
+  } @else if (p.erreur(); as e) {
+  <app-alerte-erreur [erreur]="e" titre="Les prévisions n'ont pas pu être chargées" />
+  } @else if (p.prevision(); as prev) {
+  <ul class="semaine">
+    @for (j of prev.jours; track j.date) {
+    <li class="semaine__jour">
+      <span>{{ jourCourt(j.date) }}</span>
+      <app-icone [nom]="ICONE[j.condition]" [taille]="22" />
+      <span>{{ LIBELLE[j.condition] }}</span>
+      <span class="semaine__temp">
+            <strong>{{ degres(j.tempMax) }}</strong>
+            <span class="texte-doux">{{ degres(j.tempMin) }}</span>
+          </span>
+      <span class="texte-doux">{{ j.probabilitePluie ?? 0 }} %</span>
+    </li>
+    }
+  </ul>
+  } @else {
+  <p class="texte-doux">Pas encore de prévision pour cette ville.</p>
+  }
 </section>
