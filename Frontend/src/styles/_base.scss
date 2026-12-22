@@ -1,0 +1,123 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  font-family: var(--police-texte);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--c-encre);
+  background: var(--c-fond);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--police-titre);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: 36px;
+}
+
+h2 {
+  font-size: 24px;
+}
+
+h3 {
+  font-size: 20px;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--c-primaire);
+}
+
+a:hover {
+  color: var(--c-primaire-fonce);
+}
+
+:focus-visible {
+  outline: 2px solid var(--c-primaire);
+  outline-offset: 2px;
+}
+
+code {
+  font-size: 0.92em;
+}
+
+// largeur commune a toutes les pages
+.conteneur {
+  width: 100%;
+  max-width: var(--largeur-max);
+  margin-inline: auto;
+  padding-inline: var(--marge-page);
+}
+
+.zone-page {
+  display: block;
+  flex: 1 0 auto;
+}
+
+.page {
+  padding-block: 32px 56px;
+}
+
+// chaque page affichee dans le main est une colonne espacee
+.page > :not(router-outlet) {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.texte-doux {
+  color: var(--c-texte-doux);
+}
+
+.nombres {
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.lien-evitement {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 50;
+  padding: 10px 16px;
+  border-radius: var(--rayon-pilule);
+  background: var(--c-encre);
+  color: #ffffff;
+}
+
+.lien-evitement:focus {
+  top: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

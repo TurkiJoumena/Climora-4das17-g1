@@ -1,0 +1,9 @@
+<section class="bloc" aria-labelledby="signalements-titre">
+  <div class="bloc__tete">
+    <h2 id="signalements-titre" class="bloc__titre">Signalements autour de vous</h2>
+    <a routerLink="/signalements" class="bloc__lien">Voir les signalements</a>
+  </div>
+  <app-a-faire responsable="Équipe (MS7, Django)" api="/api/signalements">
+    Les derniers phénomènes signalés près de la ville affichée.
+  </app-a-faire>
+</section>
