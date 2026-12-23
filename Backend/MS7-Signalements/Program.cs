@@ -2,9 +2,11 @@
 using Microsoft.EntityFrameworkCore;
 using MS7_Signalements_Communautaires.Data;
 using MS7_Signalements_Communautaires.Services;
+using Steeltoe.Discovery.Eureka;
 var builder = WebApplication.CreateBuilder(args);
 
 // Connexion à MariaDB / MySQL
+
 var connectionString = builder.Configuration
     .GetConnectionString("DefaultConnection");
 
@@ -15,6 +17,8 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     )
 );
 // Enregistrement du service des signalements
+// Enregistrement du microservice MS7 dans Eureka
+builder.Services.AddEurekaDiscoveryClient();
 builder.Services.AddScoped<SignalementService>();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
