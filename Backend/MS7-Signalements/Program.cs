@@ -28,6 +28,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddHttpClient();
 builder.Services.AddHttpClient<LocalisationService>();
+builder.Services.AddHttpClient<MeteoService>();
 var app = builder.Build();
 // Test de connexion à MariaDB
 using (var scope = app.Services.CreateScope())
