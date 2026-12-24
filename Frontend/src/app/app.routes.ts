@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 
 import { adminGuard } from './core/auth/admin.guard';
+import { authChildGuard, authGuard } from './core/auth/auth.guard';
 import { AdminLayout } from './core/layout/admin-layout/admin-layout';
 import { FrontLayout } from './core/layout/front-layout/front-layout';
 
@@ -33,7 +34,12 @@ export const routes: Routes = [
       { path: 'meteo', loadChildren: () => import('./features/ms3-meteo-actuelle/ms3.routes').then((m) => m.ms3FrontRoutes) },
       { path: 'notifications', loadChildren: () => import('./features/ms4-alertes-notifications/ms4.routes').then((m) => m.ms4FrontRoutes) },
       { path: 'previsions', loadChildren: () => import('./features/ms5-previsions/ms5.routes').then((m) => m.ms5FrontRoutes) },
-      { path: 'activites', loadChildren: () => import('./features/ms6-planificateur-activites/ms6.routes').then((m) => m.ms6FrontRoutes) },
+      {
+        path: 'activites',
+        canActivate: [authGuard],
+        canActivateChild: [authChildGuard],
+        loadChildren: () => import('./features/ms6-planificateur-activites/ms6.routes').then((m) => m.ms6FrontRoutes),
+      },
       { path: 'signalements', loadChildren: () => import('./features/ms7-signalements/ms7.routes').then((m) => m.ms7FrontRoutes) },
       { path: 'guide', title: 'Guide des composants - Climora', loadComponent: () => import('./pages/guide/guide').then((m) => m.Guide) },
       { path: '**', title: 'Page introuvable - Climora', loadComponent: () => import('./pages/page-introuvable/page-introuvable').then((m) => m.PageIntrouvable) },

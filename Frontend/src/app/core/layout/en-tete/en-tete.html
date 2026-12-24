@@ -10,13 +10,15 @@
 
     <nav class="nav-principale" aria-label="Navigation principale">
       @for (lien of menuPrincipal; track lien.chemin) {
-        <a
-          [routerLink]="lien.chemin"
-          routerLinkActive="actif"
-          [routerLinkActiveOptions]="{ exact: lien.chemin === '/' }"
-          ariaCurrentWhenActive="page"
-          >{{ lien.libelle }}</a
-        >
+        @if (lien.chemin !== '/activites' || session.connecte()) {
+          <a
+            [routerLink]="lien.chemin"
+            routerLinkActive="actif"
+            [routerLinkActiveOptions]="{ exact: lien.chemin === '/' }"
+            ariaCurrentWhenActive="page"
+            >{{ lien.libelle }}</a
+          >
+        }
       }
     </nav>
 

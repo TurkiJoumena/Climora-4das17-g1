@@ -106,14 +106,17 @@ public class ActivityServiceImpl implements IActivityService {
     public ActivitePlanifiee updateActivity(
             Long id, ActivitePlanifiee activity, String userId) {
 
-        // Retrieve only an activity belonging to this user
+        // 1. Retrieve the existing activity belonging to this user
         ActivitePlanifiee existing = findById(id, userId);
 
-        // Update the activity information
-        existing.setVilleId(activity.getVilleId());
-        existing.setDate(activity.getDate());
+        // 2. Prevent modification of cancelled activities
+        if (existing.getStatut() == StatutActivite.ANNULEE) {
+            throw new ActiviteAlreadyCancelledException(
+                    "Impossible de modifier une activité annulée."
+            );
+        }
 
-        // Retrieve the real activity type from the database
+        // 3. Retrieve the real activity type from the database
         Long typeId = activity.getTypeActivite().getId();
 
         var type = typeActiviteRepository.findById(typeId)
@@ -121,10 +124,49 @@ public class ActivityServiceImpl implements IActivityService {
                         "Type activité introuvable avec ID : " + typeId
                 ));
 
+        // 4. Get new weather forecasts using the new city and date
+        PrevisionJourResponse prevision =
+                previsionClient.getPrevisionJour(
+                        activity.getVilleId(),
+                        activity.getDate()
+                );
+
+        // 5. Update the existing activity
+        existing.setVilleId(activity.getVilleId());
+        existing.setDate(activity.getDate());
         existing.setTypeActivite(type);
 
-        // Do not modify userId!
-        return activiteRepository.save(existing);
+        // 6. Save the updated activity
+        ActivitePlanifiee savedActivity =
+                activiteRepository.save(existing);
+
+        // 7. Recalculate the evaluation using the new information
+        Evaluation evaluation = evaluationService.evaluateActivity(
+                savedActivity,
+                prevision.tempMin(),
+                prevision.tempMax(),
+                prevision.probabilitePluie()
+        );
+
+        // 8. Update the activity status according to the new verdict
+        if (evaluation.getVerdict() == Verdict.FAVORABLE) {
+            savedActivity.setStatut(StatutActivite.PLANIFIEE);
+        } else {
+            savedActivity.setStatut(StatutActivite.COMPROMISE);
+        }
+
+        ActivitePlanifiee updatedActivity =
+                activiteRepository.save(savedActivity);
+
+        // 9. Send a notification with the new evaluation
+        String message = "Nouvelle évaluation de l'activité "
+                + updatedActivity.getId()
+                + " : " + evaluation.getVerdict()
+                + " (score : " + evaluation.getScore() + "/100)";
+
+        alerteProducer.envoyerMessage(message);
+
+        return updatedActivity;
     }
 
     @Override

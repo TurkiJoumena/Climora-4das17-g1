@@ -1,85 +1,85 @@
-
 package tn.esprit.climora_planification.controller;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.climora_planification.domain.entities.ActivitePlanifiee;
+
+import tn.esprit.climora_planification.dto.request.ActiviteRequestDTO;
+import tn.esprit.climora_planification.dto.response.ActiviteResponseDTO;
 import tn.esprit.climora_planification.dto.MesureMeteoDTO;
 import tn.esprit.climora_planification.dto.PrevisionJourResponse;
+import tn.esprit.climora_planification.mapper.ActiviteMapper;
 import tn.esprit.climora_planification.services.IActivityService;
 
 import java.time.LocalDate;
 import java.util.List;
 
 @RestController
-@RequestMapping("/activites")
+@RequestMapping("/api/activites")
 @RequiredArgsConstructor
 public class ActiviteController {
 
     private final IActivityService activityService;
+    private final ActiviteMapper mapper;
 
-    // Planifier une activité
     @PostMapping
-    public ActivitePlanifiee planActivity(
-            @RequestBody ActivitePlanifiee activity,
+    public ActiviteResponseDTO planActivity(
+            @RequestBody ActiviteRequestDTO dto,
             @AuthenticationPrincipal Jwt jwt) {
 
-        String userId = jwt.getSubject();
+        var activity = mapper.toEntity(dto);
+        activity.setUserId(jwt.getSubject());
 
-        activity.setUserId(userId);
-
-        return activityService.planActivity(activity);
+        return mapper.toResponseDTO(
+                activityService.planActivity(activity)
+        );
     }
 
-    // Consulter les activités d'un utilisateur
     @GetMapping("/me")
-    public List<ActivitePlanifiee> findMyActivities(
+    public List<ActiviteResponseDTO> findMyActivities(
             @AuthenticationPrincipal Jwt jwt) {
 
-        String userId = jwt.getSubject();
-
-        return activityService.findMyActivities(userId);
+        return activityService.findMyActivities(jwt.getSubject())
+                .stream()
+                .map(mapper::toResponseDTO)
+                .toList();
     }
 
-
-    // Consulter une activité par ID
     @GetMapping("/{id}")
-    public ActivitePlanifiee findById(
+    public ActiviteResponseDTO findById(
             @PathVariable Long id,
             @AuthenticationPrincipal Jwt jwt) {
 
-        String userId = jwt.getSubject();
-
-        return activityService.findById(id, userId);
+        return mapper.toResponseDTO(
+                activityService.findById(id, jwt.getSubject())
+        );
     }
 
-
-    // Modifier une activité
     @PutMapping("/{id}")
-    public ActivitePlanifiee updateActivity(
+    public ActiviteResponseDTO updateActivity(
             @PathVariable Long id,
-            @RequestBody ActivitePlanifiee activity,
+            @RequestBody ActiviteRequestDTO dto,
             @AuthenticationPrincipal Jwt jwt) {
 
-        String userId = jwt.getSubject();
-
-        return activityService.updateActivity(id, activity, userId);
+        return mapper.toResponseDTO(
+                activityService.updateActivity(
+                        id,
+                        mapper.toEntity(dto),
+                        jwt.getSubject()
+                )
+        );
     }
 
-
-    // Annuler une activité
     @PutMapping("/{id}/cancel")
-    public ActivitePlanifiee cancelActivity(
+    public ActiviteResponseDTO cancelActivity(
             @PathVariable Long id,
             @AuthenticationPrincipal Jwt jwt) {
 
-        String userId = jwt.getSubject();
-
-        return activityService.cancelActivity(id, userId);
+        return mapper.toResponseDTO(
+                activityService.cancelActivity(id, jwt.getSubject())
+        );
     }
-
 
     @GetMapping("/test-prevision/{villeId}/{date}")
     public PrevisionJourResponse testPrevision(
@@ -92,6 +92,7 @@ public class ActiviteController {
     @GetMapping("/test-meteo-actuelle/{villeId}")
     public MesureMeteoDTO testMeteoActuelle(
             @PathVariable String villeId) {
+
         return activityService.consulterMeteoActuelle(villeId);
     }
 }

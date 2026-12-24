@@ -1,12 +1,174 @@
 <app-en-tete-page
   titre="Activités"
-  description="Le meilleur moment pour une activité, selon la météo prévue."
+  description="Planifiez vos activités et consultez leurs évaluations météo."
 />
-
-<app-a-faire responsable="Joumena (MS6)" api="/api/activites">
-  <ul>
-    <li>Choix de l'activité, de la ville et des dates.</li>
-    <li>Créneaux conseillés.</li>
-    <li>Activités planifiées.</li>
-  </ul>
-</app-a-faire>
+<form class="formulaire" [formGroup]="form" (ngSubmit)="enregistrer()">
+  <h2>{{ editionId() === null ? 'Planifier une activité' : 'Modifier une activité' }}</h2>
+  <div class="formulaire__actions">
+    <div class="champ">
+      <label class="champ__label" for="activite-ville">Ville</label
+      ><select id="activite-ville" class="champ__controle" formControlName="villeId">
+        <option [ngValue]="0">Choisir une ville</option>
+        @for (ville of villes(); track ville.id) {
+          <option [ngValue]="ville.id">{{ ville.nom }}</option>
+        }
+      </select>
+    </div>
+    <div class="champ">
+      <label class="champ__label" for="activite-type">Type d'activité</label
+      ><select id="activite-type" class="champ__controle" formControlName="typeId">
+        <option [ngValue]="0">Choisir un type</option>
+        @for (type of types(); track type.id) {
+          <option [ngValue]="type.id">{{ type.nom }}</option>
+        }
+      </select>
+    </div>
+    <div class="champ">
+      <label class="champ__label" for="activite-date">Date</label
+      ><input id="activite-date" class="champ__controle" type="date" formControlName="date" />
+    </div>
+  </div>
+  @if (form.controls.villeId.invalid && form.controls.villeId.touched) {
+    <p class="champ__erreur">Choisissez une ville.</p>
+  }
+  @if (form.controls.typeId.invalid && form.controls.typeId.touched) {
+    <p class="champ__erreur">Choisissez un type d'activité.</p>
+  }
+  @if (form.controls.date.invalid && form.controls.date.touched) {
+    <p class="champ__erreur">Choisissez une date.</p>
+  }
+  @if (!villes().length) {
+    <p class="champ__aide">Aucune ville n'est disponible depuis MS1.</p>
+  }
+  @if (!types().length) {
+    <p class="champ__aide">Aucun type d'activité n'est disponible depuis MS6.</p>
+  }
+  <div class="formulaire__actions">
+    <button class="btn btn-primaire" type="submit">
+      {{ editionId() === null ? 'Planifier' : 'Enregistrer' }}
+    </button>
+    @if (editionId() !== null) {
+      <button class="btn btn-discret" type="button" (click)="reinitialiser()">
+        Annuler la modification
+      </button>
+    }
+  </div>
+</form>
+@if (erreur(); as e) {
+  <p class="champ__erreur" role="alert">{{ messageErreur(e) }}</p>
+}
+<section class="bloc">
+  <div class="bloc__tete">
+    <h2 class="bloc__titre">Mes activités</h2>
+    <button class="btn btn-discret" type="button" (click)="charger()">Actualiser</button>
+  </div>
+  @if (chargement()) {
+    <p role="status">Chargement de vos activités…</p>
+  } @else if (!activites().length) {
+    <p>Vous n'avez pas encore planifié d'activité.</p>
+  } @else {
+    <div class="tableau-conteneur">
+      <table class="tableau">
+        <thead>
+          <tr>
+            <th>Activité</th>
+            <th>Ville</th>
+            <th>Date</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (a of activites(); track a.id) {
+            <tr>
+              <td>{{ type(a) }}</td>
+              <td>{{ ville(a.villeId) }}</td>
+              <td>{{ a.date }}</td>
+              <td>
+                <span
+                  class="badge"
+                  [class.badge-info]="a.statut === 'PLANIFIEE'"
+                  [class.badge-attention]="a.statut === 'COMPROMISE'"
+                  [class.badge-neutre]="a.statut === 'ANNULEE'"
+                  >{{ a.statut }}</span
+                >
+              </td>
+              <td>
+                <div class="tableau__actions">
+                  <button
+                    class="btn btn-secondaire"
+                    type="button"
+                    (click)="editer(a)"
+                    [disabled]="a.statut === 'ANNULEE'"
+                  >
+                    Modifier</button
+                  ><button
+                    class="btn btn-discret"
+                    type="button"
+                    (click)="annuler(a)"
+                    [disabled]="a.statut === 'ANNULEE'"
+                  >
+                    Annuler</button
+                  ><button class="btn btn-discret" type="button" (click)="voirEvaluations(a)">
+                    Évaluations
+                  </button>
+                </div>
+              </td>
+            </tr>
+            @if (evaluations()[a.id]; as historique) {
+              <tr>
+                <td colspan="5">
+                  <strong>Historique des évaluations</strong>
+                  @if (!historique.length) {
+                    <p>Aucune évaluation disponible.</p>
+                  }
+                  @for (ev of historique; track ev.id) {
+                    <article class="evaluation-detail">
+                      <h3>Évaluation météorologique</h3>
+                      <header class="evaluation-detail__entete">
+                        <strong class="evaluation-detail__score"
+                          >{{ ev.score }}<span>/100</span></strong
+                        >
+                        <span
+                          class="badge"
+                          [class.badge-succes]="ev.verdict === 'FAVORABLE'"
+                          [class.badge-attention]="ev.verdict === 'RISQUE'"
+                          [class.badge-danger]="ev.verdict === 'DECONSEILLE'"
+                          >{{ ev.verdict }}</span
+                        >
+                        <time>{{ ev.dateEvaluation | date: 'medium' }}</time>
+                      </header>
+                      @if (
+                        ev.pointsTempMin !== undefined &&
+                        ev.pointsTempMax !== undefined &&
+                        ev.pointsProbabilitePluie !== undefined &&
+                        ev.tempMin !== undefined &&
+                        ev.tempMax !== undefined &&
+                        ev.probabilitePluie !== undefined
+                      ) {
+                        <dl class="evaluation-detail__criteres">
+                          <div>
+                            <dt>Température minimale ({{ ev.tempMin }} °C)</dt>
+                            <dd>{{ ev.pointsTempMin }}/30</dd>
+                          </div>
+                          <div>
+                            <dt>Température maximale ({{ ev.tempMax }} °C)</dt>
+                            <dd>{{ ev.pointsTempMax }}/30</dd>
+                          </div>
+                          <div>
+                            <dt>Probabilité de pluie ({{ ev.probabilitePluie }} %)</dt>
+                            <dd>{{ ev.pointsProbabilitePluie }}/40</dd>
+                          </div>
+                        </dl>
+                      }
+                    </article>
+                  }
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
