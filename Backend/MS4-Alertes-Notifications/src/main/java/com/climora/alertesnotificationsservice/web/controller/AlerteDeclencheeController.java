@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/ms4/alertes")
+@RequestMapping("/api/alertes")
 @RequiredArgsConstructor
 public class AlerteDeclencheeController {
 

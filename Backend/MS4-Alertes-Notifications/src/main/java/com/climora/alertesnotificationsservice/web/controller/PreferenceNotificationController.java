@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/ms4/preferences")
+@RequestMapping("/api/preferences")
 @RequiredArgsConstructor
 public class PreferenceNotificationController {
 

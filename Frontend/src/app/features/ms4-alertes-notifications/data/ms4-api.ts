@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 
 import { Notification, PreferenceNotification, RegleAlerte } from './ms4.models';
 
-const BASE = '/api/ms4';
+const BASE = '/api';
 
 @Injectable({ providedIn: 'root' })
 export class Ms4Api {
