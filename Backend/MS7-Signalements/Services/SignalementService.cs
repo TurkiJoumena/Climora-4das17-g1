@@ -1,4 +1,3 @@
-
 using Microsoft.EntityFrameworkCore;
 using MS7_Signalements_Communautaires.Data;
 using MS7_Signalements_Communautaires.DTOs;
@@ -11,13 +10,16 @@ namespace MS7_Signalements_Communautaires.Services
     {
         private readonly ApplicationDbContext _context;
         private readonly LocalisationService _localisationService;
+        private readonly SignalementPublisher _publisher;
 
         public SignalementService(
             ApplicationDbContext context,
-            LocalisationService localisationService)
+            LocalisationService localisationService,
+            SignalementPublisher publisher)
         {
             _context = context;
             _localisationService = localisationService;
+            _publisher = publisher;
         }
 
         // 1. Récupérer tous les signalements
@@ -174,6 +176,14 @@ if (!villeExiste)
 
             _context.Moderations.Add(moderation);
             await _context.SaveChangesAsync();
+
+            // Signalement confirme : prevenir MS4 (RabbitMQ)
+            if (dto.Action == ActionModeration.VALIDER)
+            {
+                await _publisher.PublierAsync(
+                    signalement.VilleId,
+                    $"{signalement.Type} confirmé par la modération");
+            }
 
             return true;
         }

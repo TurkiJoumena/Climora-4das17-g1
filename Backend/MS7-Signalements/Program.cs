@@ -20,6 +20,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 // Enregistrement du microservice MS7 dans Eureka
 builder.Services.AddEurekaDiscoveryClient();
 builder.Services.AddScoped<SignalementService>();
+builder.Services.AddScoped<SignalementPublisher>();
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(
         new System.Text.Json.Serialization.JsonStringEnumConverter()));
