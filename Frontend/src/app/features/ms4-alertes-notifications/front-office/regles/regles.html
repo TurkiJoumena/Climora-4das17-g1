@@ -1,0 +1,75 @@
+<app-en-tete-page
+  titre="Mes règles d'alerte"
+  description="Les conditions météo qui déclenchent une alerte pour vous."
+/>
+
+@if (erreur()) {
+  <p class="message message--erreur" role="alert">{{ erreur() }}</p>
+}
+
+<section class="carte" aria-labelledby="ajout-titre">
+  <h2 id="ajout-titre" class="carte__titre">Nouvelle règle</h2>
+  <form #f="ngForm" class="formulaire" (ngSubmit)="ajouter()">
+    <label class="champ">
+      Ville (id)
+      <input class="champ__saisie champ__saisie--court" type="number" name="villeId"
+             [(ngModel)]="nouvelle.villeId" min="1" required />
+    </label>
+    <label class="champ">
+      Mesure
+      <select class="champ__saisie" name="typeMesure" [(ngModel)]="nouvelle.typeMesure">
+        @for (t of types; track t) {
+          <option [value]="t">{{ t }}</option>
+        }
+      </select>
+    </label>
+    <label class="champ">
+      Seuil
+      <input class="champ__saisie champ__saisie--court" type="number" name="seuil"
+             [(ngModel)]="nouvelle.seuil" required />
+    </label>
+    <button type="submit" class="bouton bouton--principal" [disabled]="f.invalid">Ajouter</button>
+  </form>
+</section>
+
+<section class="carte" aria-labelledby="liste-titre">
+  <h2 id="liste-titre" class="carte__titre">Mes règles</h2>
+  @if (chargement()) {
+    <p class="vide">Chargement…</p>
+  } @else if (regles().length === 0) {
+    <p class="vide">Aucune règle d'alerte.</p>
+  } @else {
+    <div class="tableau-conteneur">
+      <table class="tableau">
+        <thead>
+          <tr>
+            <th scope="col">Ville</th><th scope="col">Mesure</th><th scope="col">Seuil</th>
+            <th scope="col">État</th><th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of regles(); track r.id) {
+            <tr>
+              <td>{{ r.villeId }}</td>
+              <td class="mesure">{{ r.typeMesure }}</td>
+              <td>{{ r.seuil }}</td>
+              <td>
+                <span class="pastille" [class.pastille--ok]="r.active">{{ r.active ? 'Active' : 'Désactivée' }}</span>
+              </td>
+              <td>
+                <div class="actions">
+                  <button type="button" class="bouton bouton--secondaire bouton--petit" (click)="basculer(r)">
+                    {{ r.active ? 'Désactiver' : 'Activer' }}
+                  </button>
+                  <button type="button" class="bouton bouton--danger bouton--petit" (click)="supprimer(r)">
+                    Supprimer
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

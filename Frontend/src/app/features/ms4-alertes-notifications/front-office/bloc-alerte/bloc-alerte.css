@@ -1,0 +1,14 @@
+.alerte__message {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--couleur-texte, #14213d);
+}
+.alerte__date { margin: 0 0 1rem; color: var(--couleur-texte-doux, #5a6785); }
+.alerte__lien {
+  font-weight: 600;
+  color: var(--couleur-primaire, #1d3f9b);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.alerte__lien:focus-visible { outline: 3px solid #f5b800; outline-offset: 2px; }

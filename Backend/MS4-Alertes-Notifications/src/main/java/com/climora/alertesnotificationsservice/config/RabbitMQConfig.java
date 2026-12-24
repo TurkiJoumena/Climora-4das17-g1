@@ -7,9 +7,27 @@ import org.springframework.context.annotation.Configuration;
 public class RabbitMQConfig {
 
     public static final String ALERTE_QUEUE = "alerteQueue";
+    public static final String WEATHER_QUEUE = "weatherQueue";
+    public static final String FORECAST_QUEUE = "forecastQueue";
+    public static final String SIGNALEMENT_QUEUE = "signalementQueue";
 
     @Bean
     public Queue alerteQueue() {
         return new Queue(ALERTE_QUEUE, true);
+    }
+
+    @Bean
+    public Queue weatherQueue() {
+        return new Queue(WEATHER_QUEUE, true);
+    }
+
+    @Bean
+    public Queue forecastQueue() {
+        return new Queue(FORECAST_QUEUE, true);
+    }
+
+    @Bean
+    public Queue signalementQueue() {
+        return new Queue(SIGNALEMENT_QUEUE, true);
     }
 }

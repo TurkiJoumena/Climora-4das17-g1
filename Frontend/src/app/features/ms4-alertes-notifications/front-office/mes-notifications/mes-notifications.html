@@ -1,0 +1,65 @@
+<app-en-tete-page
+  titre="Notifications"
+  description="Les alertes reçues et la façon dont vous voulez être prévenu."
+/>
+
+@if (erreur()) {
+  <p class="message message--erreur" role="alert">{{ erreur() }}</p>
+}
+@if (info()) {
+  <p class="message message--info" role="status">{{ info() }}</p>
+}
+
+<section class="carte" aria-labelledby="notif-titre">
+  <h2 id="notif-titre" class="carte__titre">
+    Mes notifications
+    <span class="compteur" aria-label="notifications non lues">{{ nonLues() }} non lue(s)</span>
+  </h2>
+  @if (notifications().length === 0) {
+    <p class="vide">Aucune notification.</p>
+  } @else {
+    <ul class="liste">
+      @for (n of notifications(); track n.id) {
+        <li class="notif" [class.notif--nonlue]="n.statut !== 'LUE'">
+          <div>
+            <p class="notif__message">{{ n.alerteMessage ?? 'Alerte météo' }}</p>
+            <p class="notif__meta">
+              <span class="pastille">{{ n.canal === 'EMAIL' ? 'E-mail' : 'Application' }}</span>
+              <span class="pastille"
+                    [class.pastille--ok]="n.statut === 'LUE'"
+                    [class.pastille--alerte]="n.statut === 'ENVOYEE'"
+                    [class.pastille--erreur]="n.statut === 'ECHEC'">{{ libelleStatut(n) }}</span>
+              <time>{{ n.dateEnvoi | date: 'dd/MM/yyyy HH:mm' }}</time>
+            </p>
+          </div>
+          <div class="actions">
+            @if (n.statut !== 'LUE') {
+              <button type="button" class="bouton bouton--secondaire bouton--petit" (click)="marquerLue(n)">
+                Marquer comme lue
+              </button>
+            }
+            <button type="button" class="bouton bouton--danger bouton--petit" (click)="supprimer(n)">
+              Supprimer
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+<section class="carte" aria-labelledby="pref-titre">
+  <h2 id="pref-titre" class="carte__titre">Mes préférences</h2>
+  <form #f="ngForm" class="formulaire" (ngSubmit)="enregistrerPreference()">
+    <label class="champ champ--ligne">
+      <input type="checkbox" name="emailActif" [(ngModel)]="preference.emailActif" />
+      Recevoir aussi mes alertes par e-mail
+    </label>
+    <label class="champ">
+      Adresse e-mail
+      <input class="champ__saisie" type="email" name="email"
+             [(ngModel)]="preference.email" [required]="preference.emailActif" />
+    </label>
+    <button type="submit" class="bouton bouton--principal" [disabled]="f.invalid">Enregistrer</button>
+  </form>
+</section>

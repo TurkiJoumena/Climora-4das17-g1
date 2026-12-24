@@ -1,0 +1,8 @@
+@if (alerte(); as a) {
+  <section class="bloc" aria-labelledby="alerte-titre">
+    <h2 id="alerte-titre" class="bloc__titre">Alerte en cours</h2>
+    <p class="alerte__message">{{ a.alerteMessage ?? "Une de vos règles d'alerte s'est déclenchée." }}</p>
+    <p class="alerte__date">{{ a.dateEnvoi | date: 'dd/MM/yyyy HH:mm' }}</p>
+    <a class="alerte__lien" routerLink="/notifications">Voir mes notifications</a>
+  </section>
+}

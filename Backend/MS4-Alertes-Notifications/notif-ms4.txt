@@ -1,0 +1,145 @@
+﻿// ===== AlerteDeclenchee.java
+package com.climora.alertesnotificationsservice.domain;
+import com.climora.alertesnotificationsservice.domain.enums.OrigineAlerte;
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.DBRef;
+import org.springframework.data.mongodb.core.mapping.Document;
+import java.time.LocalDateTime;
+import java.util.List;
+@Document(collection = "alertes_declenchees")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public class AlerteDeclenchee {
+    @Id
+    private String id;
+    private OrigineAlerte origine;
+    private String message;
+    private LocalDateTime dateDeclenchement;
+    @DBRef(lazy = true)
+    @JsonBackReference("regle-alertes")
+    private RegleAlerte regle;
+    @DBRef(lazy = true)
+    @JsonManagedReference("alerte-notifications")
+    private List<Notification> notifications;
+}
+// ===== Notification.java
+package com.climora.alertesnotificationsservice.domain;
+import com.climora.alertesnotificationsservice.domain.enums.CanalNotification;
+import com.climora.alertesnotificationsservice.domain.enums.StatutNotification;
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.DBRef;
+import org.springframework.data.mongodb.core.mapping.Document;
+import java.time.LocalDateTime;
+@Document(collection = "notifications")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public class Notification {
+    @Id
+    private String id;
+    private String userId;
+    private CanalNotification canal;
+    private StatutNotification statut;
+    private LocalDateTime dateEnvoi;
+    @DBRef(lazy = true)
+    @JsonBackReference("alerte-notifications")
+    private AlerteDeclenchee alerte;
+}
+// ===== INotificationService.java
+package com.climora.alertesnotificationsservice.service;
+
+import com.climora.alertesnotificationsservice.domain.Notification;
+
+import java.util.List;
+
+public interface INotificationService {
+    List<Notification> findAll();
+    List<Notification> findByUserId(String userId);
+    Notification findById(String id);
+    Notification create(Notification notification);
+    Notification update(String id, Notification notification);
+    Notification marquerLue(String id);
+    void deleteById(String id);
+}
+// ===== NotificationServiceImpl.java
+package com.climora.alertesnotificationsservice.service.impl;
+
+import com.climora.alertesnotificationsservice.domain.Notification;
+import com.climora.alertesnotificationsservice.domain.enums.StatutNotification;
+import com.climora.alertesnotificationsservice.exception.ResourceNotFoundException;
+import com.climora.alertesnotificationsservice.repository.INotificationRepository;
+import com.climora.alertesnotificationsservice.service.INotificationService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class NotificationServiceImpl implements INotificationService {
+
+    private final INotificationRepository notificationRepository;
+
+    @Override
+    public List<Notification> findAll() {
+        return notificationRepository.findAll();
+    }
+
+    @Override
+    public List<Notification> findByUserId(String userId) {
+        return notificationRepository.findByUserId(userId);
+    }
+
+    @Override
+    public Notification findById(String id) {
+        return notificationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Notification", id));
+    }
+
+    @Override
+    public Notification create(Notification notification) {
+        notification.setId(null);
+
+        if (notification.getDateEnvoi() == null) {
+            notification.setDateEnvoi(LocalDateTime.now());
+        }
+
+        return notificationRepository.save(notification);
+    }
+
+    @Override
+    public Notification update(String id, Notification notification) {
+        Notification existante = findById(id);
+        notification.setId(id);
+        notification.setAlerte(existante.getAlerte());
+        return notificationRepository.save(notification);
+    }
+
+    @Override
+    public Notification marquerLue(String id) {
+        Notification notification = findById(id);
+        notification.setStatut(StatutNotification.LUE);
+        return notificationRepository.save(notification);
+    }
+
+    @Override
+    public void deleteById(String id) {
+        findById(id);
+        notificationRepository.deleteById(id);
+    }
+}

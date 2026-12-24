@@ -1,0 +1,225 @@
+<app-en-tete-page
+  titre="Guide des composants"
+  description="Les éléments communs de Climora avec le code à copier. Utilisez-les pour que toutes les pages se ressemblent."
+/>
+
+<section class="guide-section" aria-labelledby="g-couleurs">
+  <h2 id="g-couleurs">Couleurs</h2>
+  <p class="texte-doux">
+    Passez toujours par les variables, jamais par une couleur écrite en dur :
+    <code>color: var(--c-primaire)</code>.
+  </p>
+  <ul class="guide-couleurs">
+    @for (couleur of couleurs; track couleur.nom) {
+      <li>
+        <span class="guide-couleurs__pastille" [style.background]="couleur.valeur"></span>
+        <span>
+          <code>{{ couleur.nom }}</code>
+          <span class="guide-couleurs__usage">{{ couleur.usage }}</span>
+        </span>
+      </li>
+    }
+  </ul>
+</section>
+
+<section class="guide-section" aria-labelledby="g-textes">
+  <h2 id="g-textes">Textes</h2>
+  <div class="guide-demo guide-demo--colonne">
+    <p class="guide-textes__titre1">Titre de page, Reem Kufi 36 px</p>
+    <p class="guide-textes__titre2">Titre de section, Reem Kufi 24 px</p>
+    <p>Texte courant, Readex Pro 16 px. Les deux polices gèrent aussi l'arabe.</p>
+    <p class="texte-doux">Texte secondaire, classe <code>texte-doux</code>.</p>
+  </div>
+</section>
+
+<section class="guide-section" aria-labelledby="g-boutons">
+  <h2 id="g-boutons">Boutons</h2>
+  <div class="guide-demo">
+    <button type="button" class="btn btn-primaire">Ajouter une source</button>
+    <button type="button" class="btn btn-secondaire">Activer</button>
+    <button type="button" class="btn btn-discret">Annuler</button>
+    <button type="button" class="btn-icone" aria-label="Modifier">
+      <app-icone nom="crayon" [taille]="18" />
+    </button>
+    <button type="button" class="btn-icone btn-icone--danger" aria-label="Supprimer">
+      <app-icone nom="poubelle" [taille]="18" />
+    </button>
+    <button type="button" class="btn btn-primaire" disabled>Bouton désactivé</button>
+  </div>
+  <pre class="code"><code>{{ code.boutons }}</code></pre>
+</section>
+
+<section class="guide-section" aria-labelledby="g-badges">
+  <h2 id="g-badges">Badges de statut</h2>
+  <p class="texte-doux">
+    Vert : actif ou en service. Bleu : disponible. Jaune : à surveiller. Gris : inactif. Rouge : erreur.
+  </p>
+  <div class="guide-demo">
+    <span class="badge badge-succes">Active</span>
+    <span class="badge badge-info">Disponible</span>
+    <span class="badge badge-attention">Dégradée</span>
+    <span class="badge badge-neutre">Désactivée</span>
+    <span class="badge badge-danger">Erreur</span>
+  </div>
+  <pre class="code"><code>{{ code.badges }}</code></pre>
+</section>
+
+<section class="guide-section" aria-labelledby="g-en-tete">
+  <h2 id="g-en-tete">En-tête de page</h2>
+  <p class="texte-doux">Chaque page commence par son titre, une phrase d'explication et ses boutons d'action.</p>
+  <pre class="code"><code>{{ code.enTete }}</code></pre>
+</section>
+
+<section class="guide-section" aria-labelledby="g-tableau">
+  <h2 id="g-tableau">Tableau</h2>
+  <div class="tableau-conteneur">
+    <table class="tableau">
+      <thead>
+        <tr>
+          <th scope="col">Source</th>
+          <th scope="col">Type</th>
+          <th scope="col">Statut</th>
+          <th scope="col"><span class="sr-only">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            AviationWeather METAR
+            <span class="tableau__secondaire">aviationweather.gov/api/data/metar</span>
+          </td>
+          <td>Observation</td>
+          <td><span class="badge badge-succes">Active</span></td>
+          <td>
+            <div class="tableau__actions">
+              <button type="button" class="btn-icone" aria-label="Modifier AviationWeather METAR">
+                <app-icone nom="crayon" [taille]="18" />
+              </button>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            Open-Meteo current
+            <span class="tableau__secondaire">api.open-meteo.com/v1/forecast</span>
+          </td>
+          <td>Observation</td>
+          <td><span class="badge badge-info">Disponible</span></td>
+          <td>
+            <div class="tableau__actions">
+              <button type="button" class="btn btn-secondaire">Activer</button>
+              <button type="button" class="btn-icone" aria-label="Modifier Open-Meteo current">
+                <app-icone nom="crayon" [taille]="18" />
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <pre class="code"><code>{{ code.tableau }}</code></pre>
+</section>
+
+<section class="guide-section" aria-labelledby="g-formulaire">
+  <h2 id="g-formulaire">Formulaire</h2>
+  <p class="texte-doux">
+    Un champ passe en rouge tout seul s'il est invalide après avoir été touché (formulaire réactif), ou avec
+    <code>aria-invalid="true"</code>.
+  </p>
+  <form class="formulaire" (submit)="$event.preventDefault()">
+    <div class="champ">
+      <label for="g-nom" class="champ__label">Nom de la source</label>
+      <input id="g-nom" class="champ__controle" value="Open-Meteo current" />
+    </div>
+    <div class="champ">
+      <label for="g-erreur" class="champ__label">Champ en erreur</label>
+      <input id="g-erreur" class="champ__controle" value="Open-Meteo" aria-invalid="true" aria-describedby="g-erreur-texte" />
+      <p id="g-erreur-texte" class="champ__erreur">Ce nom est déjà utilisé.</p>
+    </div>
+    <div class="champ">
+      <label for="g-url" class="champ__label">URL de test</label>
+      <input id="g-url" class="champ__controle" placeholder="https://" aria-describedby="g-url-aide" />
+      <p id="g-url-aide" class="champ__aide">Une phrase d'aide sous le champ.</p>
+    </div>
+    <div class="champ">
+      <label for="g-liste" class="champ__label">Liste déroulante</label>
+      <select id="g-liste" class="champ__controle">
+        <option>Observation</option>
+        <option>Prévision</option>
+      </select>
+    </div>
+    <fieldset class="choix">
+      <legend>Choix en cartes</legend>
+      <div class="choix__cartes">
+        <label class="choix__carte">
+          <input type="radio" name="g-type" checked />
+          <span>
+            <span class="choix__titre">Observation</span>
+            <span class="choix__description">La météo actuelle.</span>
+          </span>
+        </label>
+        <label class="choix__carte">
+          <input type="radio" name="g-type" />
+          <span>
+            <span class="choix__titre">Prévision</span>
+            <span class="choix__description">Les prévisions heure par heure et sur 7 jours.</span>
+          </span>
+        </label>
+      </div>
+    </fieldset>
+    <div class="formulaire__actions">
+      <button type="submit" class="btn btn-primaire">Enregistrer</button>
+      <button type="button" class="btn btn-discret">Annuler</button>
+    </div>
+  </form>
+  <pre class="code"><code>{{ code.formulaire }}</code></pre>
+</section>
+
+<section class="guide-section" aria-labelledby="g-erreurs">
+  <h2 id="g-erreurs">Erreurs de l'API</h2>
+  <p class="texte-doux">
+    Toutes les erreurs arrivent au format <code>&#123; statut, message, horodatage &#125;</code>, même quand la Gateway
+    ou le microservice ne répond pas. Il suffit de les passer à <code>app-alerte-erreur</code>.
+  </p>
+  <app-alerte-erreur [erreur]="erreurExemple" titre="La source n'a pas été ajoutée" />
+  <pre class="code"><code>{{ code.erreur }}</code></pre>
+</section>
+
+<section class="guide-section" aria-labelledby="g-messages">
+  <h2 id="g-messages">Messages après une action</h2>
+  <div class="guide-demo">
+    <button type="button" class="btn btn-secondaire" (click)="montrerSucces()">Afficher un succès</button>
+    <button type="button" class="btn btn-discret" (click)="montrerErreur()">Afficher un échec</button>
+  </div>
+  <pre class="code"><code>{{ code.toast }}</code></pre>
+</section>
+
+<section class="guide-section" aria-labelledby="g-service">
+  <h2 id="g-service">Appeler son microservice</h2>
+  <p class="texte-doux">
+    Créez le service dans le dossier de votre microservice. L'adresse commence toujours par <code>/api</code> : en
+    développement, le fichier <code>proxy.conf.json</code> l'envoie à la Gateway sur le port 8080.
+  </p>
+  <pre class="code"><code>{{ code.service }}</code></pre>
+</section>
+
+<section class="guide-section" aria-labelledby="g-icones">
+  <h2 id="g-icones">Icônes</h2>
+  <ul class="guide-icones">
+    @for (nom of icones; track nom) {
+      <li><app-icone [nom]="nom" /><code>{{ nom }}</code></li>
+    }
+  </ul>
+  <pre class="code"><code>{{ code.icone }}</code></pre>
+</section>
+
+<section class="guide-section" aria-labelledby="g-a-faire">
+  <h2 id="g-a-faire">Bloc à faire</h2>
+  <p class="texte-doux">Il marque ce qu'il reste à faire sur une page. Supprimez-le quand la page est terminée.</p>
+  <app-a-faire responsable="Ala (MS2)" api="/api/sources">
+    <ul>
+      <li>Ce qui reste à faire sur cette page.</li>
+    </ul>
+  </app-a-faire>
+  <pre class="code"><code>{{ code.aFaire }}</code></pre>
+</section>
