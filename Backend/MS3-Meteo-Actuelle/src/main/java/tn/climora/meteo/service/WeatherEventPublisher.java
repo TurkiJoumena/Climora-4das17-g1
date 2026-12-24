@@ -1,13 +1,14 @@
 
 package tn.climora.meteo.service;
-import tn.climora.meteo.config.RabbitMQConfig;
+
+import tn.climora.meteo.entity.MesureMeteo;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 
-import tn.climora.meteo.entity.MesureMeteo;
-
 @Service
 public class WeatherEventPublisher {
+
+    private static final String WEATHER_QUEUE = "weatherQueue";
 
     private final RabbitTemplate rabbitTemplate;
 
@@ -17,28 +18,17 @@ public class WeatherEventPublisher {
 
     public void publishWeatherUpdate(MesureMeteo mesure) {
 
-        String message = """
-                Nouvelle mise a jour meteo !
-                Ville: %s
-                Temperature: %.1f °C
-                Humidite: %.1f %%
-                Vitesse du vent: %.1f km/h
-                Pression: %.1f hPa
-                Condition: %s
-                Date: %s
-                """.formatted(
-                mesure.getNomVille(),
+        String message = String.format(
+                "%s|%.1f|%.1f",
+                mesure.getVilleId(),
                 mesure.getTemperature(),
-                mesure.getHumidite(),
-                mesure.getVitesseVent(),
-                mesure.getPression(),
-                mesure.getCondition(),
-                mesure.getDateMesure()
+                mesure.getVitesseVent()
         );
 
-        rabbitTemplate.convertAndSend(
-                RabbitMQConfig.PLANIFICATION_QUEUE,
-                message
+        rabbitTemplate.convertAndSend(WEATHER_QUEUE, message);
+
+        System.out.println(
+                "Weather event sent to MS4: " + message
         );
     }
 }
