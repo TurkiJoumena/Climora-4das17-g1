@@ -1,0 +1,163 @@
+# Climora - compose commun (base : compose de Joumena, + MS5 Previsions)
+# Lancer :  docker compose up -d
+# Avec MS1 et MS2 (build local) :  docker compose --profile complet up -d --build
+# Variables : copier .env.example en .env (le .env n'est jamais pousse)
+
+services:
+
+    rabbitmq:
+        image: rabbitmq:3-management
+        container_name: climora-rabbitmq
+        ports:
+            - "5672:5672"
+            - "15672:15672"
+
+    eureka:
+        image: joumena/climora-eureka:v1
+        container_name: climora-eureka
+        ports:
+            - "8761:8761"
+
+    keycloak:
+        image: quay.io/keycloak/keycloak:26.8.3
+        container_name: climora-keycloak
+        command: start-dev --http-port=8180 --import-realm
+        environment:
+            KC_BOOTSTRAP_ADMIN_USERNAME: admin
+            KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+            KC_HOSTNAME_STRICT: "false"
+        ports:
+            - "8180:8180"
+        volumes:
+            - ./climora-export.json:/opt/keycloak/data/import/climora-export.json:ro
+
+    gateway:
+        image: joumena/climora-gateway:v1
+        container_name: climora-gateway
+        ports:
+            - "8080:8080"
+        depends_on:
+            - eureka
+            - keycloak
+        environment:
+            EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
+            SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/climora
+            SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8180/realms/climora/protocol/openid-connect/certs
+
+    # ---------- MS6 Planification (Joumena) ----------
+    postgres:
+        image: postgres:16
+        container_name: climora-postgres
+        environment:
+            POSTGRES_DB: climora_planification
+            POSTGRES_USER: postgres
+            POSTGRES_PASSWORD: data
+        ports:
+            - "5435:5432"   # 5435 (et non 5433) pour ne pas gener un PostgreSQL local
+        volumes:
+            - postgres_data:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U postgres -d climora_planification"]
+            interval: 5s
+            timeout: 5s
+            retries: 10
+
+    planificateur:
+        build:
+            context: ./Backend/MS6-Planificateur-Activites/Climora_Planification
+        image: joumena/climora-planification:v1
+        container_name: climora-planification
+        ports:
+            - "8086:8086"
+        depends_on:
+            postgres:
+                condition: service_healthy
+            eureka:
+                condition: service_started
+            rabbitmq:
+                condition: service_started
+        environment:
+            SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/climora_planification
+            SPRING_DATASOURCE_USERNAME: postgres
+            SPRING_DATASOURCE_PASSWORD: data
+            EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
+            SPRING_RABBITMQ_HOST: rabbitmq
+            SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/climora
+            SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://host.docker.internal:8180/realms/climora/protocol/openid-connect/certs
+        extra_hosts:
+            - "host.docker.internal:host-gateway"
+
+    # ---------- MS5 Previsions (Hanin) ----------
+    postgres-previsions:
+        image: postgres:16
+        container_name: climora-postgres-previsions
+        environment:
+            POSTGRES_DB: previsions_db
+            POSTGRES_USER: postgres
+            POSTGRES_PASSWORD: ${DB_PASSWORD:?Definis DB_PASSWORD dans le fichier .env}
+        volumes:
+            - postgres_previsions_data:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U postgres -d previsions_db"]
+            interval: 5s
+            timeout: 5s
+            retries: 10
+
+    ms5-previsions:
+        build: ./Backend/MS5-Previsions
+        image: hanin328/climora-ms5-previsions:1.0
+        container_name: climora-ms5
+        ports:
+            - "8085:8085"
+        depends_on:
+            postgres-previsions:
+                condition: service_healthy
+            eureka:
+                condition: service_started
+            rabbitmq:
+                condition: service_started
+        environment:
+            EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
+            EUREKA_INSTANCE_PREFER_IPADDRESS: "true"
+            SPRING_CLOUD_CONFIG_ENABLED: "false"
+            SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-previsions:5432/previsions_db
+            SPRING_DATASOURCE_USERNAME: postgres
+            DB_PASSWORD: ${DB_PASSWORD:?Definis DB_PASSWORD dans le fichier .env}
+            SPRING_RABBITMQ_HOST: rabbitmq
+            SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/climora
+            SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8180/realms/climora/protocol/openid-connect/certs
+
+    # ---------- MS1 et MS2 : seulement avec --profile complet (build local) ----------
+    ms1-localisation:
+        profiles: ["complet"]
+        build: ./Backend/MS1-Localisation
+        container_name: climora-ms1
+        depends_on:
+            - eureka
+            - rabbitmq
+        environment:
+            EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
+            EUREKA_INSTANCE_PREFER_IPADDRESS: "true"
+            SPRING_RABBITMQ_HOST: rabbitmq
+        volumes:
+            - ms1_data:/data
+
+    ms2-stations-sources:
+        profiles: ["complet"]
+        build: ./Backend/MS2-Stations-Sources
+        container_name: climora-ms2
+        depends_on:
+            - eureka
+            - rabbitmq
+        environment:
+            EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
+            EUREKA_INSTANCE_PREFER_IPADDRESS: "true"
+            SPRING_RABBITMQ_HOST: rabbitmq
+        volumes:
+            - ms2_data:/data
+
+volumes:
+    postgres_data:
+    postgres_previsions_data:
+    ms1_data:
+    ms2_data:
