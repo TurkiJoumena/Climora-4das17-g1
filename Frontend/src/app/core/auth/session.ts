@@ -12,6 +12,10 @@ export class Session {
     this.evenement();
     return this.keycloak.authenticated ?? false;
   });
+  readonly identifiant = computed(() => {
+    this.evenement();
+    return this.keycloak.subject ?? null;
+  });
 
   readonly nom = computed(() => {
     this.evenement();

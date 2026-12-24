@@ -1,3 +1,40 @@
-<app-a-faire responsable="Mariem (MS1)" api="/api/villes/suivies" [compact]="true">
-  Les villes suivies en pastilles, la ville affichée en premier.
-</app-a-faire>
+<section class="bloc">
+  <h2>Mes villes suivies</h2>
+
+  @if (session.connecte()) {
+    @if (chargement()) {
+      <p>Chargement de vos villes suivies...</p>
+    } @else if (erreur()) {
+      <p class="alerte-erreur">{{ erreur() }}</p>
+    } @else if (villes().length === 0) {
+      <p>Vous ne suivez encore aucune ville.</p>
+      <a routerLink="/villes" class="btn btn-secondaire">
+        Découvrir les villes
+      </a>
+    } @else {
+      <ul class="villes-suivies__liste">
+        @for (ville of villes(); track ville.id) {
+          <li>
+            <span class="villes-suivies__pastille">
+              {{ ville.name }} — {{ ville.country }}
+            </span>
+          </li>
+        }
+      </ul>
+
+      <a routerLink="/villes" class="btn btn-discret">
+        Gérer mes villes
+      </a>
+    }
+  } @else {
+    <p>Connectez-vous pour retrouver vos villes suivies.</p>
+
+    <button
+      class="btn btn-primaire"
+      type="button"
+      (click)="session.seConnecter()"
+    >
+      Se connecter
+    </button>
+  }
+</section>
