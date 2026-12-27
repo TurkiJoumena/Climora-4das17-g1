@@ -7,7 +7,7 @@ name: climora
 # variables communes a tous les services java, elles remplacent celles de leur application.properties
 x-java-env: &java-env
   EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
-  EUREKA_INSTANCE_PREFER_IPADDRESS: "true"
+  EUREKA_INSTANCE_PREFERIPADDRESS: "true"
   SPRING_RABBITMQ_HOST: rabbitmq
   # l'issuer reste localhost (c'est ce qui est ecrit dans le jeton), les cles viennent du conteneur keycloak
   SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/climora
