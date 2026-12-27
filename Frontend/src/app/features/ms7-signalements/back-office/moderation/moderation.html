@@ -1,11 +1,60 @@
 <app-en-tete-page
   titre="Signalements"
   description="La modération des signalements envoyés par les utilisateurs."
-/>
+>
+  <button type="button" class="btn btn-secondaire" [disabled]="chargement()" (click)="charger()">Actualiser</button>
+</app-en-tete-page>
 
-<app-a-faire responsable="Équipe (MS7, Django)" api="/api/signalements">
-  <ul>
-    <li>Tableau des signalements à vérifier.</li>
-    <li>Validation ou suppression d'un signalement.</li>
-  </ul>
-</app-a-faire>
+@if (erreur(); as e) {
+<app-alerte-erreur [erreur]="e" titre="Les signalements n'ont pas pu être chargés" />
+}
+
+@if (chargement()) {
+<p class="texte-doux" aria-live="polite">Chargement…</p>
+} @else if (liste().length === 0) {
+<p class="texte-doux">Aucun signalement à modérer.</p>
+} @else {
+<div class="tableau-conteneur">
+  <table class="tableau">
+    <thead>
+    <tr>
+      <th scope="col">Ville</th>
+      <th scope="col">Phénomène</th>
+      <th scope="col">Statut</th>
+      <th scope="col">Date</th>
+      <th scope="col"><span class="sr-only">Actions</span></th>
+    </tr>
+    </thead>
+    <tbody>
+    @for (s of liste(); track s.id) {
+    <tr>
+      <td>{{ nomVille(s.villeId) }}</td>
+      <td>{{ LIBELLE_TYPE[s.type] }}</td>
+      <td>
+        @if (s.statut === 'CONFIRME') {
+        <span class="badge badge-succes">{{ LIBELLE_STATUT[s.statut] }}</span>
+        } @else if (s.statut === 'EN_ATTENTE') {
+        <span class="badge badge-attention">{{ LIBELLE_STATUT[s.statut] }}</span>
+        } @else {
+        <span class="badge badge-neutre">{{ LIBELLE_STATUT[s.statut] }}</span>
+        }
+      </td>
+      <td>{{ heureLocale(s.dateCreation) }}</td>
+      <td>
+        @if (s.statut === 'EN_ATTENTE') {
+        <div class="tableau__actions">
+          <button type="button" class="btn btn-secondaire" [disabled]="enCours() === s.id" (click)="moderer(s, 'VALIDER')">
+            Valider
+          </button>
+          <button type="button" class="btn btn-secondaire" [disabled]="enCours() === s.id" (click)="moderer(s, 'SUPPRIMER')">
+            Rejeter
+          </button>
+        </div>
+        }
+      </td>
+    </tr>
+    }
+    </tbody>
+  </table>
+</div>
+}
