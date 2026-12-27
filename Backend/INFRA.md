@@ -1,6 +1,6 @@
 # Infrastructure commune de Climora (branche `infra`)
 
-Cette branche réunit ce que tous les services partagent : Eureka, la Gateway, le realm Keycloak et la connexion dans le front. Elle part de `main` et ne contient aucun microservice : chacun garde son code sur sa branche.
+Cette branche réunit ce que tous les services partagent : Eureka, la Gateway, le realm Keycloak, la connexion dans le front et le docker-compose. Elle part de `main` et ne contient aucun microservice : chacun garde son code sur sa branche, et le docker-compose prend l'image Docker Hub de chacun.
 
 | Dossier | Rôle | Port |
 |---|---|---|
@@ -8,6 +8,8 @@ Cette branche réunit ce que tous les services partagent : Eureka, la Gateway, l
 | `Backend/Gateway` | Porte d'entrée unique : routes vers les 7 services, contrôle du jeton, Swagger commun | 8080 |
 | `Backend/keycloak/climora-realm.json` | Realm `climora` à importer : rôles `ADMIN` et `USER`, client `climora-front` | 8180 |
 | `Frontend/src/app/core/auth` | Connexion dans le front : page de Keycloak, garde de l'administration, jeton ajouté aux appels `/api` | 4200 |
+| `docker-compose.yml` | Tout Climora en conteneurs, à partir des images Docker Hub de chacun | |
+| `.env.example` | Modèle du fichier `.env` : mots de passe des bases, port de la Gateway | |
 
 ## Décisions de l'équipe (sondages du 20 décembre)
 
@@ -95,6 +97,50 @@ git merge origin/main
 
 Malek : vos dossiers s'appellent `Backend/Gateway` et `Backend/Eureka`, donc `git rm -r Backend/Gateway Backend/Eureka`.
 
+## Docker Compose : tout Climora d'une commande
+
+Le `docker-compose.yml` (à la racine de cette branche) lance tout Climora à partir des **images Docker Hub** de chacun. Rien n'est construit ici : pas besoin d'avoir le code des autres, ni de fusionner les branches.
+
+| Service | Image | Responsable |
+|---|---|---|
+| Eureka, Gateway | `joumena/climora-eureka:v1`, `joumena/climora-gateway:v1` | Joumena (code de cette branche) |
+| MS1 Localisation | `mimi200/climora-ms1:v1` | Mariem |
+| MS2 Stations & sources | `aladhouib/ms2:1.1` | Ala |
+| MS3 Météo actuelle | à venir | Yosr |
+| MS4 Alertes & notifications | `malekdabbek/ms4-alertes:v1.0` | Malek |
+| MS5 Prévisions | `hanin328/climora-ms5-previsions:1.0` | Hanin |
+| MS6 Planificateur d'activités | `joumena/climora-planification:v1` | Joumena |
+| MS7 Signalements | à venir | Hanin |
+
+Avec eux : RabbitMQ, Keycloak (le realm `climora-realm.json` est importé au démarrage), 2 MongoDB, 2 PostgreSQL et 1 MySQL, chacun avec son volume. Seuls la Gateway (8080), Keycloak (8180), Eureka (8761) et RabbitMQ (5672, interface 15672) sont ouverts sur votre PC : les services et les bases ne sont joignables que par la Gateway.
+
+Chaque service reçoit ses adresses par des variables d'environnement (Eureka, RabbitMQ, sa base, l'issuer et le `jwk-set-uri` de Keycloak) : elles remplacent celles de son `application.properties`, sans toucher au code ni à l'image.
+
+### Lancer
+
+1. Ouvrir la branche `infra` dans un dossier à part (voir « Utiliser la branche » plus haut), ou `git pull` si vous l'avez déjà.
+2. À la racine : `copy .env.example .env` (cmd) ou `cp .env.example .env` (WSL). Le `.env` reste sur votre PC (il est dans `.gitignore`).
+3. `docker compose up -d`, toujours à la racine. La première fois, Docker télécharge les images (quelques minutes).
+4. Vérifier : `docker compose ps`, Eureka sur http://localhost:8761 (les services arrivent en 1 à 2 minutes), RabbitMQ sur http://localhost:15672 (guest / guest), Swagger commun sur http://localhost:8080/swagger-ui.html. Les logs d'un service : `docker compose logs -f ms2-stations-sources`.
+5. Comptes de test, une seule fois : console http://localhost:8180/admin (admin / admin) → realm `climora` → Users → Create user, avec e-mail, prénom et nom (sinon Postman refuse le jeton) → Credentials : mot de passe, « Temporary » désactivé → Role mapping. Un administrateur avec `ADMIN` **et** `USER` (MS4 demande `USER` partout), un utilisateur avec `USER`. Les comptes restent d'un démarrage à l'autre.
+6. Arrêter : `docker compose down` (les données restent). Tout effacer, bases et comptes compris : `docker compose down -v`.
+
+Port 8080 déjà pris sur votre PC (Oracle chez Ala) : mettez `GATEWAY_PORT=8093` dans `.env`, la Gateway sera sur http://localhost:8093.
+
+### Mettre à jour son service
+
+1. Reconstruire le jar (`mvnw.cmd clean package -DskipTests`), puis l'image avec un **nouveau tag**, et la pousser : `docker build -t moncompte/monservice:v2 .` puis `docker push moncompte/monservice:v2`.
+2. Changer le tag de son service dans `docker-compose.yml`, sur cette branche (un petit commit, par exemple `infra: compose, ms4 en v2`).
+3. Chez chacun : `git pull`, `docker compose pull`, `docker compose up -d`.
+
+### Services en attente
+
+MS3 et MS7 (et leurs bases) ont la ligne `profiles: ["a-venir"]` : `docker compose up` les ignore. Quand l'image existe : mettre son nom exact à la place de `a-remplir/...`, supprimer les lignes `profiles` du service et de sa base, puis commit sur cette branche. Pour les essayer avant : `docker compose --profile a-venir up -d`.
+
+### Le front
+
+Il n'est pas encore dans le docker-compose : les pages de chacun sont sur sa branche. En attendant, lancez `ng serve` dans votre branche, avec le proxy `/api` vers la Gateway (http://localhost:8080, ou 8093).
+
 ## Ce que chaque service doit aligner
 
 - Tous : l'issuer `http://localhost:8180/realms/climora` et le `jwk-set-uri` `http://localhost:8180/realms/climora/protocol/openid-connect/certs`, le `KeycloakRoleConverter`, les GET utilisés par les autres en `permitAll`, `/v3/api-docs/**` public, et le nom du tableau.
@@ -109,6 +155,7 @@ Si votre nom ou vos chemins diffèrent du tableau, dites-le : on corrige la rout
 
 ## Ce qui manque encore
 
-- `docker-compose.yml` : après l'atelier Docker Compose. Chacun fournit son Dockerfile, un jar qui se construit, et les infos de sa base (image, port, nom, utilisateur).
+- MS3 et MS7 dans le docker-compose : leurs images Docker Hub.
+- Le front dans le docker-compose : quand les pages de chacun seront dans un même `Frontend` (un Dockerfile, et nginx qui renvoie `/api` vers la Gateway).
 - Config Server : en attente de la réponse du prof.
-- CORS : inutile tant que le front passe par le proxy d'Angular ; à revoir avec le docker-compose.
+- CORS : inutile tant que le front passe par le proxy d'Angular (plus tard, par nginx).

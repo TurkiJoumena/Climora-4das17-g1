@@ -1,0 +1,265 @@
+# climora : tout le projet en conteneurs, a partir des images docker hub de chacun (aucun build ici)
+# lancer : copier .env.example en .env, puis  docker compose up -d
+# guide complet : Backend/INFRA.md, section docker compose
+
+name: climora
+
+# variables communes a tous les services java, elles remplacent celles de leur application.properties
+x-java-env: &java-env
+  EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
+  EUREKA_INSTANCE_PREFER_IPADDRESS: "true"
+  SPRING_RABBITMQ_HOST: rabbitmq
+  # l'issuer reste localhost (c'est ce qui est ecrit dans le jeton), les cles viennent du conteneur keycloak
+  SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/climora
+  SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8180/realms/climora/protocol/openid-connect/certs
+
+x-depend-infra: &depend-infra
+  eureka:
+    condition: service_started
+  rabbitmq:
+    condition: service_healthy
+
+services:
+
+  # ---------- infrastructure ----------
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: climora-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"   # interface web, guest / guest
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+
+  eureka:
+    image: joumena/climora-eureka:v1
+    container_name: climora-eureka
+    ports:
+      - "8761:8761"
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.3.1
+    container_name: climora-keycloak
+    command: start-dev --http-port=8180 --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD:-admin}
+    ports:
+      - "8180:8180"
+    volumes:
+      # realm commun : roles ADMIN et USER, client climora-front, aucun compte ni secret
+      - ./Backend/keycloak/climora-realm.json:/opt/keycloak/data/import/climora-realm.json:ro
+      # garde les comptes de test entre deux demarrages
+      - keycloak-data:/opt/keycloak/data
+
+  gateway:
+    image: joumena/climora-gateway:v1
+    container_name: climora-gateway
+    ports:
+      - "${GATEWAY_PORT:-8080}:8080"   # 8093 dans .env si le port 8080 est deja pris
+    depends_on:
+      - eureka
+      - keycloak
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/climora
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8180/realms/climora/protocol/openid-connect/certs
+    restart: on-failure
+
+  # ---------- MS1 Localisation (Mariem) ----------
+
+  ms1-localisation:
+    image: mimi200/climora-ms1:v1
+    container_name: climora-ms1
+    depends_on: *depend-infra
+    environment:
+      <<: *java-env
+    volumes:
+      - ms1-data:/app/data   # base h2, son dockerfile travaille dans /app
+    restart: on-failure
+
+  # ---------- MS2 Stations et sources (Ala) ----------
+
+  ms2-stations-sources:
+    image: aladhouib/ms2:1.1
+    container_name: climora-ms2
+    depends_on: *depend-infra
+    environment:
+      <<: *java-env
+    volumes:
+      - ms2-data:/data   # base h2
+    restart: on-failure
+
+  # ---------- MS3 Meteo actuelle (Yosr) : en attente de son image ----------
+
+  mongo-ms3:
+    image: mongo:7
+    container_name: climora-mongo-ms3
+    profiles: ["a-venir"]   # a retirer avec celui de ms3
+    volumes:
+      - mongo-ms3-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  ms3-meteo-actuelle:
+    image: a-remplir/climora-ms3:v1   # yosr : le nom exact de ton image docker hub
+    container_name: climora-ms3
+    profiles: ["a-venir"]   # a retirer quand l'image existe
+    depends_on:
+      <<: *depend-infra
+      mongo-ms3:
+        condition: service_healthy
+    environment:
+      <<: *java-env
+      SPRING_MONGODB_URI: mongodb://mongo-ms3:27017/meteo_db
+      SPRING_DATA_MONGODB_URI: mongodb://mongo-ms3:27017/meteo_db
+    restart: on-failure
+
+  # ---------- MS4 Alertes et notifications (Malek) ----------
+
+  mongo-ms4:
+    image: mongo:7
+    container_name: climora-mongo-ms4
+    volumes:
+      - mongo-ms4-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  ms4-alertes-notifications:
+    image: malekdabbek/ms4-alertes:v1.0
+    container_name: climora-ms4
+    depends_on:
+      <<: *depend-infra
+      mongo-ms4:
+        condition: service_healthy
+    environment:
+      <<: *java-env   # remplace aussi le realm "Climora" de ses properties par "climora"
+      SPRING_MONGODB_URI: mongodb://mongo-ms4:27017/climora_alertes
+      SPRING_DATA_MONGODB_URI: mongodb://mongo-ms4:27017/climora_alertes
+      # e-mails, facultatif : identifiants dans .env, jamais dans git
+      SPRING_MAIL_USERNAME: ${MS4_MAIL_USERNAME:-}
+      SPRING_MAIL_PASSWORD: ${MS4_MAIL_PASSWORD:-}
+      # sans identifiants gmail, le controle du mail met ms4 en DOWN dans eureka (et la gateway ne l'appelle plus)
+      MANAGEMENT_HEALTH_MAIL_ENABLED: "false"
+    restart: on-failure
+
+  # ---------- MS5 Previsions (Hanin) ----------
+
+  postgres-ms5:
+    image: postgres:16
+    container_name: climora-postgres-ms5
+    environment:
+      POSTGRES_DB: previsions_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${MS5_DB_PASSWORD:?a definir dans .env}
+    volumes:
+      - postgres-ms5-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d previsions_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  ms5-previsions:
+    image: hanin328/climora-ms5-previsions:1.0
+    container_name: climora-ms5
+    depends_on:
+      <<: *depend-infra
+      postgres-ms5:
+        condition: service_healthy
+    environment:
+      <<: *java-env
+      SPRING_CLOUD_CONFIG_ENABLED: "false"
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-ms5:5432/previsions_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      DB_PASSWORD: ${MS5_DB_PASSWORD:?a definir dans .env}
+    restart: on-failure
+
+  # ---------- MS6 Planificateur d'activites (Joumena) ----------
+
+  postgres-ms6:
+    image: postgres:16
+    container_name: climora-postgres-ms6
+    environment:
+      POSTGRES_DB: climora_planification
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${MS6_DB_PASSWORD:?a definir dans .env}
+    volumes:
+      - postgres-ms6-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d climora_planification"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  ms6-planificateur:
+    image: joumena/climora-planification:v1
+    container_name: climora-ms6
+    depends_on:
+      <<: *depend-infra
+      postgres-ms6:
+        condition: service_healthy
+    environment:
+      <<: *java-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-ms6:5432/climora_planification
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: ${MS6_DB_PASSWORD:?a definir dans .env}
+    restart: on-failure
+
+  # ---------- MS7 Signalements, service c# (Hanin) : en attente de son image ----------
+
+  mysql-ms7:
+    image: mysql:8.4
+    container_name: climora-mysql-ms7
+    profiles: ["a-venir"]   # a retirer avec celui de ms7
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MS7_DB_PASSWORD:?a definir dans .env}
+      MYSQL_DATABASE: ms7_signalements_db
+    volumes:
+      - mysql-ms7-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  ms7-signalements:
+    image: a-remplir/climora-ms7:v1   # hanin : le nom exact de l'image docker hub
+    container_name: climora-ms7
+    profiles: ["a-venir"]   # a retirer quand l'image existe
+    depends_on:
+      <<: *depend-infra
+      mysql-ms7:
+        condition: service_healthy
+    environment:
+      # en c#, le double tiret bas remplace les ":" de appsettings.json
+      ConnectionStrings__DefaultConnection: "Server=mysql-ms7;Port=3306;Database=ms7_signalements_db;User=root;Password=${MS7_DB_PASSWORD:?a definir dans .env};"
+      Eureka__Client__ServiceUrl: http://eureka:8761/eureka/
+      Eureka__Instance__PreferIpAddress: "true"
+      Eureka__Instance__NonSecurePort: "8087"
+      RabbitMQ__Host: rabbitmq
+      Services__Ms3Url: http://ms3-meteo-actuelle:8083
+    restart: on-failure
+
+  # le front n'est pas encore ici : les pages de chacun sont sur sa branche.
+  # en attendant, ng serve dans votre branche, avec le proxy /api vers la gateway.
+
+volumes:
+  keycloak-data:
+  ms1-data:
+  ms2-data:
+  mongo-ms3-data:
+  mongo-ms4-data:
+  postgres-ms5-data:
+  postgres-ms6-data:
+  mysql-ms7-data:
