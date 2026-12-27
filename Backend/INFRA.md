@@ -110,9 +110,9 @@ Le `docker-compose.yml` (à la racine de cette branche) lance tout Climora à pa
 | MS4 Alertes & notifications | `malekdabbek/ms4-alertes:v1.0` | Malek |
 | MS5 Prévisions | `hanin328/climora-ms5-previsions:1.0` | Hanin |
 | MS6 Planificateur d'activités | `joumena/climora-planification:v1` | Joumena |
-| MS7 Signalements | à venir | Hanin |
+| MS7 Signalements | `hanin328/climora-ms7-signalements:1.0` | Hanin |
 
-Avec eux : RabbitMQ, Keycloak (le realm `climora-realm.json` est importé au démarrage), 2 MongoDB, 2 PostgreSQL et 1 MySQL, chacun avec son volume. Seuls la Gateway (8080), Keycloak (8180), Eureka (8761) et RabbitMQ (5672, interface 15672) sont ouverts sur votre PC : les services et les bases ne sont joignables que par la Gateway.
+Avec eux : RabbitMQ, Keycloak (le realm `climora-realm.json` est importé au démarrage), 2 MongoDB, 2 PostgreSQL et 1 MySQL, chacun avec son volume. MS7 est en C# : ses réglages passent par des variables avec un double tiret bas (`Services__Ms1Url`, `Keycloak__MetadataAddress`...). Seuls la Gateway (8080), Keycloak (8180), Eureka (8761) et RabbitMQ (5672, interface 15672) sont ouverts sur votre PC : les services et les bases ne sont joignables que par la Gateway.
 
 Chaque service reçoit ses adresses par des variables d'environnement (Eureka, RabbitMQ, sa base, l'issuer et le `jwk-set-uri` de Keycloak) : elles remplacent celles de son `application.properties`, sans toucher au code ni à l'image.
 
@@ -135,7 +135,7 @@ Port 8080 déjà pris sur votre PC (Oracle chez Ala) : mettez `GATEWAY_PORT=8093
 
 ### Services en attente
 
-MS3 et MS7 (et leurs bases) ont la ligne `profiles: ["a-venir"]` : `docker compose up` les ignore. Quand l'image existe : mettre son nom exact à la place de `a-remplir/...`, supprimer les lignes `profiles` du service et de sa base, puis commit sur cette branche. Pour les essayer avant : `docker compose --profile a-venir up -d`.
+MS3 (et sa base) a la ligne `profiles: ["a-venir"]` : `docker compose up` l'ignore. Quand son image est validée : mettre son nom exact à la place de `a-remplir/...`, supprimer les lignes `profiles` du service et de sa base, puis commit sur cette branche. Pour les essayer avant : `docker compose --profile a-venir up -d`.
 
 ### Le front
 
@@ -155,7 +155,7 @@ Si votre nom ou vos chemins diffèrent du tableau, dites-le : on corrige la rout
 
 ## Ce qui manque encore
 
-- MS3 et MS7 dans le docker-compose : leurs images Docker Hub.
+- MS3 dans le docker-compose : son image Docker Hub.
 - Le front dans le docker-compose : quand les pages de chacun seront dans un même `Frontend` (un Dockerfile, et nginx qui renvoie `/api` vers la Gateway).
 - Config Server : en attente de la réponse du prof.
 - CORS : inutile tant que le front passe par le proxy d'Angular (plus tard, par nginx).

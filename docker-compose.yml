@@ -216,12 +216,11 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${MS6_DB_PASSWORD:?a definir dans .env}
     restart: on-failure
 
-  # ---------- MS7 Signalements, service c# (Hanin) : en attente de son image ----------
+  # ---------- MS7 Signalements, service c# (Hanin) ----------
 
   mysql-ms7:
     image: mysql:8.4
     container_name: climora-mysql-ms7
-    profiles: ["a-venir"]   # a retirer avec celui de ms7
     environment:
       MYSQL_ROOT_PASSWORD: ${MS7_DB_PASSWORD:?a definir dans .env}
       MYSQL_DATABASE: ms7_signalements_db
@@ -234,9 +233,8 @@ services:
       retries: 12
 
   ms7-signalements:
-    image: a-remplir/climora-ms7:v1   # hanin : le nom exact de l'image docker hub
+    image: hanin328/climora-ms7-signalements:1.0
     container_name: climora-ms7
-    profiles: ["a-venir"]   # a retirer quand l'image existe
     depends_on:
       <<: *depend-infra
       mysql-ms7:
@@ -249,6 +247,10 @@ services:
       Eureka__Instance__NonSecurePort: "8087"
       RabbitMQ__Host: rabbitmq
       Services__Ms3Url: http://ms3-meteo-actuelle:8083
+      Services__Ms1Url: http://ms1-localisation:8081
+      # l'issuer reste localhost (ecrit dans le jeton), les cles sont lues dans le conteneur keycloak
+      Keycloak__Issuer: http://localhost:8180/realms/climora
+      Keycloak__MetadataAddress: http://keycloak:8180/realms/climora/.well-known/openid-configuration
     restart: on-failure
 
   # le front n'est pas encore ici : les pages de chacun sont sur sa branche.
