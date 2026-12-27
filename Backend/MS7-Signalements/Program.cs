@@ -1,4 +1,8 @@
+using System.Security.Claims;
+using System.Text.Json;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using MS7_Signalements_Communautaires.Data;
 using MS7_Signalements_Communautaires.Services;
 using Steeltoe.Discovery.Eureka;
@@ -15,6 +19,53 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
         ServerVersion.AutoDetect(connectionString)
     )
 );
+
+// ---------- Sécurité Keycloak (jeton JWT) ----------
+// Issuer = adresse écrite dans le jeton (localhost:8180 vu du navigateur)
+// MetadataAddress = adresse que MS7 utilise pour lire les clés (en Docker : le nom du service keycloak)
+var keycloakIssuer = builder.Configuration["Keycloak:Issuer"]
+    ?? "http://localhost:8180/realms/climora";
+var keycloakMetadata = builder.Configuration["Keycloak:MetadataAddress"]
+    ?? $"{keycloakIssuer}/.well-known/openid-configuration";
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.MetadataAddress = keycloakMetadata;
+        options.RequireHttpsMetadata = false;
+        options.MapInboundClaims = false;   // on garde "sub" tel quel
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidIssuer = keycloakIssuer,
+            ValidateAudience = false,
+            RoleClaimType = ClaimTypes.Role
+        };
+        options.Events = new JwtBearerEvents
+        {
+            // Les rôles Keycloak sont dans realm_access.roles : on les transforme en rôles .NET
+            OnTokenValidated = context =>
+            {
+                var identity = context.Principal?.Identity as ClaimsIdentity;
+                var realmAccess = identity?.FindFirst("realm_access")?.Value;
+                if (identity != null && !string.IsNullOrEmpty(realmAccess))
+                {
+                    using var doc = JsonDocument.Parse(realmAccess);
+                    if (doc.RootElement.TryGetProperty("roles", out var roles))
+                    {
+                        foreach (var role in roles.EnumerateArray())
+                        {
+                            var nom = role.GetString();
+                            if (!string.IsNullOrEmpty(nom))
+                                identity.AddClaim(new Claim(ClaimTypes.Role, nom));
+                        }
+                    }
+                }
+                return Task.CompletedTask;
+            }
+        };
+    });
+builder.Services.AddAuthorization();
 
 // Enregistrement du microservice MS7 dans Eureka
 builder.Services.AddEurekaDiscoveryClient();
@@ -62,6 +113,7 @@ using (var scope = app.Services.CreateScope())
 app.UseSwagger();
 app.UseSwaggerUI();
 
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 

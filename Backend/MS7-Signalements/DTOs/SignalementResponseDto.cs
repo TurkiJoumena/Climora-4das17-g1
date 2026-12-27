@@ -1,4 +1,3 @@
-
 using MS7_Signalements_Communautaires.Enums;
 
 namespace MS7_Signalements_Communautaires.DTOs
@@ -7,7 +6,7 @@ namespace MS7_Signalements_Communautaires.DTOs
     {
         public int Id { get; set; }
 
-        public int UserId { get; set; }
+        public string UserId { get; set; } = string.Empty;
 
         public int VilleId { get; set; }
 

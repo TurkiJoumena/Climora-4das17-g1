@@ -33,8 +33,10 @@ namespace MS7_Signalements_Communautaires.Migrations
                     b.Property<int>("Action")
                         .HasColumnType("int");
 
-                    b.Property<int>("AdminId")
-                        .HasColumnType("int");
+                    b.Property<string>("AdminId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
 
                     b.Property<DateTime>("DateModeration")
                         .HasColumnType("datetime(6)");
@@ -66,8 +68,10 @@ namespace MS7_Signalements_Communautaires.Migrations
                     b.Property<int>("Type")
                         .HasColumnType("int");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
 
                     b.Property<int>("VilleId")
                         .HasColumnType("int");
@@ -88,8 +92,10 @@ namespace MS7_Signalements_Communautaires.Migrations
                     b.Property<int>("SignalementId")
                         .HasColumnType("int");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
 
                     b.Property<int>("Valeur")
                         .HasColumnType("int");

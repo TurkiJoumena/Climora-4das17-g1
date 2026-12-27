@@ -1,4 +1,3 @@
-
 using System.ComponentModel.DataAnnotations;
 using MS7_Signalements_Communautaires.Enums;
 
@@ -9,7 +8,9 @@ namespace MS7_Signalements_Communautaires.Models
         [Key]
         public int Id { get; set; }
 
-        public int UserId { get; set; }
+        [Required]
+        [MaxLength(64)]
+        public string UserId { get; set; } = string.Empty;
 
         public ValeurVote Valeur { get; set; }
 

@@ -6,7 +6,7 @@ namespace MS7_Signalements_Communautaires.DTOs
     {
         public int Id { get; set; }
 
-        public int AdminId { get; set; }
+        public string AdminId { get; set; } = string.Empty;
 
         public ActionModeration Action { get; set; }
 

@@ -71,29 +71,30 @@ namespace MS7_Signalements_Communautaires.Services
 
         // 3. Créer un signalement avec vérification de la ville dans MS1
         public async Task<SignalementResponseDto?> CreateAsync(
-            SignalementCreateDto dto)
+            SignalementCreateDto dto,
+            string userId)
         {
             bool villeExiste;
 
-try
-{
-    villeExiste = await _localisationService
-        .VilleExisteAsync(dto.VilleId);
-}
-catch (HttpRequestException)
-{
-    throw new HttpRequestException(
-        "Le service MS1 Localisation est indisponible."
-    );
-}
+            try
+            {
+                villeExiste = await _localisationService
+                    .VilleExisteAsync(dto.VilleId);
+            }
+            catch (HttpRequestException)
+            {
+                throw new HttpRequestException(
+                    "Le service MS1 Localisation est indisponible."
+                );
+            }
 
-if (!villeExiste)
-    return null;
+            if (!villeExiste)
+                return null;
 
             // Enregistrer le signalement si la ville existe
             var signalement = new Signalement
             {
-                UserId = dto.UserId,
+                UserId = userId,
                 VilleId = dto.VilleId,
                 Type = dto.Type,
                 Statut = StatutSignalement.EN_ATTENTE,
@@ -117,7 +118,8 @@ if (!villeExiste)
         // 4. Ajouter un vote avec protection contre les doublons
         public async Task<string> AddVoteAsync(
             int signalementId,
-            VoteCreateDto dto)
+            VoteCreateDto dto,
+            string userId)
         {
             var signalement = await _context.Signalements
                 .FindAsync(signalementId);
@@ -128,14 +130,14 @@ if (!villeExiste)
             var voteExiste = await _context.Votes
                 .AnyAsync(v =>
                     v.SignalementId == signalementId &&
-                    v.UserId == dto.UserId);
+                    v.UserId == userId);
 
             if (voteExiste)
                 return "VOTE_DEJA_EXISTANT";
 
             var vote = new Vote
             {
-                UserId = dto.UserId,
+                UserId = userId,
                 Valeur = dto.Valeur,
                 SignalementId = signalementId
             };
@@ -149,7 +151,8 @@ if (!villeExiste)
         // 5. Ajouter une modération
         public async Task<bool> AddModerationAsync(
             int signalementId,
-            ModerationCreateDto dto)
+            ModerationCreateDto dto,
+            string adminId)
         {
             var signalement = await _context.Signalements
                 .FindAsync(signalementId);
@@ -159,7 +162,7 @@ if (!villeExiste)
 
             var moderation = new Moderation
             {
-                AdminId = dto.AdminId,
+                AdminId = adminId,
                 Action = dto.Action,
                 SignalementId = signalementId,
                 DateModeration = DateTime.UtcNow
@@ -177,7 +180,7 @@ if (!villeExiste)
             _context.Moderations.Add(moderation);
             await _context.SaveChangesAsync();
 
-            // Signalement confirme : prevenir MS4 (RabbitMQ)
+            // Signalement confirmé : prévenir MS4 (RabbitMQ)
             if (dto.Action == ActionModeration.VALIDER)
             {
                 await _publisher.PublierAsync(

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MS7_Signalements_Communautaires.DTOs;
 using MS7_Signalements_Communautaires.Services;
@@ -19,7 +20,12 @@ namespace MS7_Signalements_Communautaires.Controllers
             _meteo = meteo;
         }
 
-        // GET : api/signalements
+        // Identifiant Keycloak de l'utilisateur connecté (claim "sub" du jeton)
+        private string UtilisateurId() =>
+            User.FindFirst("sub")?.Value ?? "inconnu";
+
+        // GET : api/signalements   (public)
+        [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult> GetAll(
             [FromQuery] int? villeId,
@@ -30,7 +36,8 @@ namespace MS7_Signalements_Communautaires.Controllers
             return Ok(signalements);
         }
 
-        // GET : api/signalements/5
+        // GET : api/signalements/5   (public)
+        [AllowAnonymous]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)
         {
@@ -42,14 +49,15 @@ namespace MS7_Signalements_Communautaires.Controllers
             return Ok(signalement);
         }
 
-        // POST : api/signalements
+        // POST : api/signalements   (utilisateur connecté)
+        [Authorize]
         [HttpPost]
         public async Task<IActionResult> Create(
             [FromBody] SignalementCreateDto dto)
         {
             try
             {
-                var signalement = await _service.CreateAsync(dto);
+                var signalement = await _service.CreateAsync(dto, UtilisateurId());
 
                 // La ville n'existe pas dans MS1
                 if (signalement == null)
@@ -77,13 +85,14 @@ namespace MS7_Signalements_Communautaires.Controllers
             }
         }
 
-        // POST : api/signalements/5/votes
+        // POST : api/signalements/5/votes   (utilisateur connecté)
+        [Authorize]
         [HttpPost("{id}/votes")]
         public async Task<IActionResult> AddVote(
             int id,
             [FromBody] VoteCreateDto dto)
         {
-            var resultat = await _service.AddVoteAsync(id, dto);
+            var resultat = await _service.AddVoteAsync(id, dto, UtilisateurId());
 
             if (resultat == "SIGNALEMENT_INTROUVABLE")
             {
@@ -107,13 +116,14 @@ namespace MS7_Signalements_Communautaires.Controllers
             });
         }
 
-        // POST : api/signalements/5/moderations
+        // POST : api/signalements/5/moderations   (ADMIN)
+        [Authorize(Roles = "ADMIN")]
         [HttpPost("{id}/moderations")]
         public async Task<IActionResult> AddModeration(
             int id,
             [FromBody] ModerationCreateDto dto)
         {
-            var result = await _service.AddModerationAsync(id, dto);
+            var result = await _service.AddModerationAsync(id, dto, UtilisateurId());
 
             if (!result)
                 return NotFound(new { message = "Signalement introuvable." });
@@ -121,7 +131,8 @@ namespace MS7_Signalements_Communautaires.Controllers
             return Ok(new { message = "Modération effectuée avec succès." });
         }
 
-        // GET : api/signalements/5/moderations
+        // GET : api/signalements/5/moderations   (ADMIN)
+        [Authorize(Roles = "ADMIN")]
         [HttpGet("{id}/moderations")]
         public async Task<IActionResult> GetModerations(int id)
         {
@@ -138,7 +149,8 @@ namespace MS7_Signalements_Communautaires.Controllers
             return Ok(moderations);
         }
 
-        // GET : api/signalements/5/contexte  (signalement + météo actuelle via MS3)
+        // GET : api/signalements/5/contexte  (public : signalement + météo actuelle via MS3)
+        [AllowAnonymous]
         [HttpGet("{id}/contexte")]
         public async Task<IActionResult> GetContexte(int id)
         {
