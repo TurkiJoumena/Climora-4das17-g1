@@ -87,25 +87,22 @@ builder.Services.AddHttpClient<MeteoService>();          // MS3
 
 var app = builder.Build();
 
-// Création des tables au démarrage (MySQL peut mettre quelques secondes à être prêt)
-using (var scope = app.Services.CreateScope())
+// Creation des tables au demarrage (MySQL peut mettre quelques secondes a etre pret)
+for (var essai = 1; essai <= 20; essai++)
 {
-    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-
-    for (var essai = 1; essai <= 15; essai++)
+    try
     {
-        try
-        {
-            await db.Database.MigrateAsync();
-            Console.WriteLine("Base MySQL prete (migrations appliquees).");
-            break;
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"MySQL pas pret (essai {essai}/15) : {ex.Message}");
-            if (essai == 15) throw;
-            await Task.Delay(4000);
-        }
+        using var scope = app.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        await db.Database.MigrateAsync();
+        Console.WriteLine("Base MySQL prete (migrations appliquees).");
+        break;
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"MySQL pas pret (essai {essai}/20) : {ex.Message}");
+        if (essai == 20) throw;
+        await Task.Delay(4000);
     }
 }
 
