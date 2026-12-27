@@ -106,7 +106,7 @@ Le `docker-compose.yml` (à la racine de cette branche) lance tout Climora à pa
 | Eureka, Gateway | `joumena/climora-eureka:v1`, `joumena/climora-gateway:v1` | Joumena (code de cette branche) |
 | MS1 Localisation | `mimi200/climora-ms1:v1` | Mariem |
 | MS2 Stations & sources | `aladhouib/ms2:1.1` | Ala |
-| MS3 Météo actuelle | à venir | Yosr |
+| MS3 Météo actuelle | `rabi32004/climora-ms3-meteo-actuelle:v1` | Yosr |
 | MS4 Alertes & notifications | `malekdabbek/ms4-alertes:v1.0` | Malek |
 | MS5 Prévisions | `hanin328/climora-ms5-previsions:1.0` | Hanin |
 | MS6 Planificateur d'activités | `joumena/climora-planification:v1` | Joumena |
@@ -133,10 +133,6 @@ Port 8080 déjà pris sur votre PC (Oracle chez Ala) : mettez `GATEWAY_PORT=8093
 2. Changer le tag de son service dans `docker-compose.yml`, sur cette branche (un petit commit, par exemple `infra: compose, ms4 en v2`).
 3. Chez chacun : `git pull`, `docker compose pull`, `docker compose up -d`.
 
-### Services en attente
-
-MS3 (et sa base) a la ligne `profiles: ["a-venir"]` : `docker compose up` l'ignore. Quand son image est validée : mettre son nom exact à la place de `a-remplir/...`, supprimer les lignes `profiles` du service et de sa base, puis commit sur cette branche. Pour les essayer avant : `docker compose --profile a-venir up -d`.
-
 ### Le front
 
 Il n'est pas encore dans le docker-compose : les pages de chacun sont sur sa branche. En attendant, lancez `ng serve` dans votre branche, avec le proxy `/api` vers la Gateway (http://localhost:8080, ou 8093).
@@ -155,7 +151,6 @@ Si votre nom ou vos chemins diffèrent du tableau, dites-le : on corrige la rout
 
 ## Ce qui manque encore
 
-- MS3 dans le docker-compose : son image Docker Hub.
 - Le front dans le docker-compose : quand les pages de chacun seront dans un même `Frontend` (un Dockerfile, et nginx qui renvoie `/api` vers la Gateway).
 - Config Server : en attente de la réponse du prof.
 - CORS : inutile tant que le front passe par le proxy d'Angular (plus tard, par nginx).

@@ -94,12 +94,11 @@ services:
       - ms2-data:/data   # base h2
     restart: on-failure
 
-  # ---------- MS3 Meteo actuelle (Yosr) : en attente de son image ----------
+  # ---------- MS3 Meteo actuelle (Yosr) ----------
 
   mongo-ms3:
     image: mongo:7
     container_name: climora-mongo-ms3
-    profiles: ["a-venir"]   # a retirer avec celui de ms3
     volumes:
       - mongo-ms3-data:/data/db
     healthcheck:
@@ -109,9 +108,8 @@ services:
       retries: 12
 
   ms3-meteo-actuelle:
-    image: a-remplir/climora-ms3:v1   # yosr : le nom exact de ton image docker hub
+    image: rabi32004/climora-ms3-meteo-actuelle:v1
     container_name: climora-ms3
-    profiles: ["a-venir"]   # a retirer quand l'image existe
     depends_on:
       <<: *depend-infra
       mongo-ms3:
