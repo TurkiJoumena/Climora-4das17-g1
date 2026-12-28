@@ -6,9 +6,13 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using MS7_Signalements_Communautaires.Data;
 using MS7_Signalements_Communautaires.Services;
+using Steeltoe.Configuration.ConfigServer;
 using Steeltoe.Discovery.Eureka;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// configuration commune lue dans le config server (Spring:Cloud:Config:Uri, dans docker http://config-server:8888)
+builder.AddConfigServer();
 
 // Connexion à MySQL / MariaDB
 var connectionString = builder.Configuration
@@ -104,6 +108,10 @@ builder.Services.AddHttpClient<LocalisationService>();   // MS1
 builder.Services.AddHttpClient<MeteoService>();          // MS3
 
 var app = builder.Build();
+
+// reponse du config server au demarrage, visible dans les logs
+Console.WriteLine("Config server : " + (app.Configuration["info:configuration:fichier"]
+    ?? app.Configuration["info:configuration:serveur"] ?? "pas de reponse"));
 
 // Erreurs non prévues : réponse Problem Details (sans trace technique)
 app.UseExceptionHandler();
