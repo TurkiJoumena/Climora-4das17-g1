@@ -9,6 +9,8 @@ x-java-env: &java-env
   EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
   EUREKA_INSTANCE_PREFERIPADDRESS: "true"
   SPRING_RABBITMQ_HOST: rabbitmq
+  # heure de tunis : sans elle les conteneurs sont en utc et les heures affichees ont une heure de retard
+  TZ: Africa/Tunis
   # l'issuer reste localhost (c'est ce qui est ecrit dans le jeton), les cles viennent du conteneur keycloak
   SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/climora
   SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8180/realms/climora/protocol/openid-connect/certs

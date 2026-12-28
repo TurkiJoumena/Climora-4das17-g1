@@ -115,7 +115,7 @@ Le `docker-compose.yml` (à la racine de cette branche) lance tout Climora à pa
 
 Avec eux : RabbitMQ, Keycloak (le realm `climora-realm.json` est importé au démarrage), 2 MongoDB, 2 PostgreSQL et 1 MySQL, chacun avec son volume. MS7 est en C# : ses réglages passent par des variables avec un double tiret bas (`Services__Ms1Url`, `Keycloak__MetadataAddress`...). Seuls la Gateway (8080), Keycloak (8180), Eureka (8761), le Config Server (8888) et RabbitMQ (5672, interface 15672) sont ouverts sur votre PC : les services et les bases ne sont joignables que par la Gateway.
 
-Chaque service reçoit ses adresses par des variables d'environnement (Eureka, RabbitMQ, sa base, l'issuer et le `jwk-set-uri` de Keycloak) : elles remplacent celles de son `application.properties`, sans toucher au code ni à l'image.
+Chaque service reçoit ses adresses par des variables d'environnement (Eureka, RabbitMQ, sa base, l'issuer et le `jwk-set-uri` de Keycloak) : elles remplacent celles de son `application.properties`, sans toucher au code ni à l'image. Les services Java tournent à l'heure de Tunis (`TZ: Africa/Tunis` dans `x-java-env`) : sans elle, les conteneurs sont en UTC et les heures affichées ont une heure de retard. MS7 enregistre ses dates en UTC : le front les convertit à l'heure locale.
 
 ### Config Server
 
