@@ -2,6 +2,7 @@ package com.climora.alertesnotificationsservice.consumer;
 import com.climora.alertesnotificationsservice.config.RabbitMQConfig;
 import com.climora.alertesnotificationsservice.domain.enums.OrigineAlerte;
 import com.climora.alertesnotificationsservice.service.NotificationDispatcher;
+import com.climora.alertesnotificationsservice.service.TexteAlerteService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Service;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Service;
 public class PlanificationConsumer {
 
     private final NotificationDispatcher dispatcher;
+    private final TexteAlerteService textes;
 
     @RabbitListener(queues = RabbitMQConfig.ALERTE_QUEUE)
     public void recevoirNotification(String message) {
@@ -29,6 +31,6 @@ public class PlanificationConsumer {
             texte = message.substring(separateur + 1).trim();
         }
 
-        dispatcher.notifier(userId, texte, OrigineAlerte.ACTIVITE, null);
+        dispatcher.notifier(userId, textes.activite(texte), OrigineAlerte.ACTIVITE, null);
     }
 }

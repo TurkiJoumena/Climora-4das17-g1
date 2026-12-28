@@ -13,6 +13,7 @@ public class SeuilService {
 
     private final IRegleAlerteRepository regleRepository;
     private final NotificationDispatcher dispatcher;
+    private final TexteAlerteService textes;
 
     // source : "Alerte" (mesure réelle) ou "Prévision"
     public void verifier(String source, Long villeId, double temperature, double vent) {
@@ -24,8 +25,9 @@ public class SeuilService {
         for (RegleAlerte regle : regleRepository
                 .findByVilleIdAndTypeMesureAndActiveTrue(villeId, type)) {
             if (valeur >= regle.getSeuil()) {
-                String texte = source + " " + type + " : " + valeur
-                        + " (seuil " + regle.getSeuil() + ") pour la ville " + villeId;
+                String texte = source + " " + textes.nomMesure(type) + " " + textes.lieu(villeId)
+                        + " : " + textes.valeur(type, valeur)
+                        + " (seuil " + textes.valeur(type, regle.getSeuil()) + ")";
                 dispatcher.notifier(regle.getUserId(), texte, OrigineAlerte.SEUIL, regle);
             }
         }
