@@ -106,9 +106,9 @@ Le `docker-compose.yml` (à la racine de cette branche) lance tout Climora à pa
 | Eureka, Gateway | `joumena/climora-eureka:v1`, `joumena/climora-gateway:v1` | Joumena (code de cette branche) |
 | Config Server | `aladhouib/climora-config-server:1.1` | Ala (`Backend/config-server`) |
 | MS1 Localisation | `aladhouib/climora-ms1:1.1` | Mariem (image construite par Ala : config server) |
-| MS2 Stations & sources | `aladhouib/ms2:1.2` | Ala |
+| MS2 Stations & sources | `aladhouib/ms2:1.3` | Ala |
 | MS3 Météo actuelle | `aladhouib/climora-ms3-meteo-actuelle:1.1` | Yosr (image construite par Ala : jeton transmis à MS1, sécurité Keycloak) |
-| MS4 Alertes & notifications | `aladhouib/climora-ms4-alertes:1.3` | Malek (image construite par Ala : file `stationUnavailableQueue` de MS2, nom de la ville dans les alertes et les e-mails) |
+| MS4 Alertes & notifications | `aladhouib/climora-ms4-alertes:1.4` | Malek (image construite par Ala : file `stationUnavailableQueue` de MS2 avec une notification pour la ville de la station, nom de la ville dans les alertes et les e-mails) |
 | MS5 Prévisions | `hanin328/climora-ms5-previsions:1.0` | Hanin |
 | MS6 Planificateur d'activités | `aladhouib/climora-ms6-planification:1.0` | Joumena (image construite par Ala : config server) |
 | MS7 Signalements | `aladhouib/climora-ms7-signalements:1.0` | Hanin (image construite par Ala : config server) |

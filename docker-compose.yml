@@ -109,7 +109,7 @@ services:
   # ---------- MS2 Stations et sources (Ala) ----------
 
   ms2-stations-sources:
-    image: aladhouib/ms2:1.2
+    image: aladhouib/ms2:1.3
     container_name: climora-ms2
     depends_on:
       <<: *depend-infra
@@ -165,7 +165,7 @@ services:
       retries: 12
 
   ms4-alertes-notifications:
-    image: aladhouib/climora-ms4-alertes:1.3
+    image: aladhouib/climora-ms4-alertes:1.4
     container_name: climora-ms4
     depends_on:
       <<: *depend-infra
