@@ -212,13 +212,15 @@ def main():
         motif = f"Station {station['id']} associ"
         recu_ms1 = attendre_logs("ms1-localisation", [motif], debut)
         recu_ms2 = attendre_logs("ms2-stations-sources", [motif], debut)
-        for service, lignes in (("ms1", recu_ms1), ("ms2", recu_ms2)):
+        annonce = attendre_logs("ms4-alertes-notifications", ["Nouvelle station :"], debut, essais=3)
+        for service, lignes in (("ms1", recu_ms1), ("ms2", recu_ms2), ("ms4", annonce)):
             for ligne in lignes[-1:]:
                 print(f"   {service} :", ligne)
         code_suppression, _ = appel("DELETE", f"{base}/api/stations/{station['id']}", jeton_admin)
         print(f"   station de test supprimee : {code_suppression}")
         if recu_ms1 and recu_ms2:
-            bilan.append(("7. MS2 -> MS1 -> MS2", "ok : ms1 associe la station a une ville et ms2 recoit la reponse"))
+            bilan.append(("7. MS2 -> MS1 -> MS2", "ok : ms1 associe la station a une ville et ms2 recoit la reponse"
+                          + (", ms4 l'annonce aux utilisateurs" if annonce else ", mais ms4 ne l'annonce pas (stationAddedQueue)")))
         elif recu_ms1:
             bilan.append(("7. MS2 -> MS1 -> MS2", "PROBLEME : ms1 associe la station mais ms2 ne recoit rien (stationAssociatedQueue)"))
         else:

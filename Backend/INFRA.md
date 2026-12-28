@@ -37,7 +37,7 @@ Cette branche réunit ce que tous les services partagent : Eureka, la Gateway, l
 - Le nom dans Eureka est le `spring.application.name` du service. Eureka ne tient pas compte des majuscules.
 - Tout ce qui n'est pas marqué « oui » demande un jeton valide du realm `climora`, sinon la Gateway répond 401. La Gateway transmet ensuite le jeton au service, qui vérifie le rôle (`hasRole("ADMIN")`, etc.).
 - Les appels OpenFeign entre services ne passent pas par la Gateway : ils vont directement d'un service à l'autre grâce à Eureka. C'est pour ça que les GET utilisés par les autres restent publics dans chaque service.
-- Swagger commun : `http://localhost:8080/swagger-ui.html`, une entrée par service. Le service doit exposer `/v3/api-docs` sans jeton.
+- Swagger commun : `http://localhost:8080/swagger-ui.html`, une entrée par service. Le service doit exposer `/v3/api-docs` sans jeton (MS7, en C# : `/swagger/v1/swagger.json`, réécrit par la route `SIGNALEMENTS-DOCS`).
 
 ## Connexion dans le front
 
@@ -103,12 +103,12 @@ Le `docker-compose.yml` (à la racine de cette branche) lance tout Climora à pa
 
 | Service | Image | Responsable |
 |---|---|---|
-| Eureka, Gateway | `joumena/climora-eureka:v1`, `joumena/climora-gateway:v1` | Joumena (code de cette branche) |
+| Eureka, Gateway | `joumena/climora-eureka:v1`, `aladhouib/climora-gateway:1.0` | Joumena (code de cette branche ; Gateway reconstruite par Ala avec MS7 dans le Swagger commun) |
 | Config Server | `aladhouib/climora-config-server:1.1` | Ala (`Backend/config-server`) |
 | MS1 Localisation | `aladhouib/climora-ms1:1.1` | Mariem (image construite par Ala : config server) |
-| MS2 Stations & sources | `aladhouib/ms2:1.3` | Ala |
+| MS2 Stations & sources | `aladhouib/ms2:1.4` | Ala |
 | MS3 Météo actuelle | `aladhouib/climora-ms3-meteo-actuelle:1.1` | Yosr (image construite par Ala : jeton transmis à MS1, sécurité Keycloak) |
-| MS4 Alertes & notifications | `aladhouib/climora-ms4-alertes:1.4` | Malek (image construite par Ala : file `stationUnavailableQueue` de MS2 avec une notification pour la ville de la station, nom de la ville dans les alertes et les e-mails) |
+| MS4 Alertes & notifications | `aladhouib/climora-ms4-alertes:1.5` | Malek (image construite par Ala : files `stationUnavailableQueue` et `stationAddedQueue` de MS2 avec leurs notifications, nom de la ville dans les alertes et les e-mails) |
 | MS5 Prévisions | `hanin328/climora-ms5-previsions:1.0` | Hanin |
 | MS6 Planificateur d'activités | `aladhouib/climora-ms6-planification:1.0` | Joumena (image construite par Ala : config server) |
 | MS7 Signalements | `aladhouib/climora-ms7-signalements:1.0` | Hanin (image construite par Ala : config server) |
