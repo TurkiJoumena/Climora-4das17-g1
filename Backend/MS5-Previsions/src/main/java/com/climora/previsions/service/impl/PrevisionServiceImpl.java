@@ -23,6 +23,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class PrevisionServiceImpl implements IPrevisionService {
@@ -101,7 +102,12 @@ public class PrevisionServiceImpl implements IPrevisionService {
             return previsionRepository.save(prevision);
         });
 
-        forecastProducer.envoyerForecastUpdated(saved.getVilleId(), saved.getDateGeneration()); // 5. RabbitMQ
+        Double temperatureMax = jours.stream()
+            .map(PrevisionJour::getTempMax)
+            .filter(Objects::nonNull)
+            .max(Double::compare)
+            .orElse(null);
+        forecastProducer.envoyerForecastUpdated(saved.getVilleId(), temperatureMax); // 5. RabbitMQ
     }
 
     @Override
