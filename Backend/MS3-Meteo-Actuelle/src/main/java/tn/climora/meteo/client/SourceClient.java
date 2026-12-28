@@ -6,6 +6,8 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.List;
+
 @FeignClient(
         name = "MS2-Stations-Sources",
         contextId = "sourceClient"
@@ -16,4 +18,7 @@ public interface SourceClient {
     SourceDTO getActiveSource(
             @RequestParam("type") String type
     );
+
+    @GetMapping("/api/sources")
+    List<SourceDTO> getSources();
 }

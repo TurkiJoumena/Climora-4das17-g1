@@ -31,16 +31,15 @@ public class OpenMeteoService {
         // Get the active weather source from MS2
         SourceDTO source = sourceStationService.getActiveSource();
 
+        // la source active peut marcher par station (metar) : on prend alors celle qui marche avec des coordonnees
+        if (source == null || !"COORDONNEES".equalsIgnoreCase(source.getModeAcces())) {
+            source = sourceStationService.getSourceParCoordonnees();
+        }
+
         if (source == null || source.getUrlApi() == null
                 || source.getUrlApi().isBlank()) {
             throw new IllegalStateException(
-                    "No active weather source or API URL configured in MS2");
-        }
-
-        // Open-Meteo uses coordinates
-        if (!"COORDONNEES".equalsIgnoreCase(source.getModeAcces())) {
-            throw new IllegalStateException(
-                    "The active source must use COORDONNEES access mode");
+                    "No weather source with COORDONNEES access mode available in MS2");
         }
 
         // Build the request using the URL provided by MS2
