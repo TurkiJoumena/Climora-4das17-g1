@@ -5,6 +5,7 @@ import com.climora.alertesnotificationsservice.domain.RegleAlerte;
 import com.climora.alertesnotificationsservice.domain.enums.OrigineAlerte;
 import com.climora.alertesnotificationsservice.repository.IRegleAlerteRepository;
 import com.climora.alertesnotificationsservice.service.NotificationDispatcher;
+import com.climora.alertesnotificationsservice.service.TexteAlerteService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Service;
@@ -18,6 +19,7 @@ public class SignalementConsumer {
 
     private final IRegleAlerteRepository regleRepository;
     private final NotificationDispatcher dispatcher;
+    private final TexteAlerteService textes;
 
     // Format attendu : "villeId|description"   exemple : 1|Fumée suspecte près de Nabeul
     @RabbitListener(queues = RabbitMQConfig.SIGNALEMENT_QUEUE)
@@ -33,11 +35,13 @@ public class SignalementConsumer {
             String description = message.substring(separateur + 1).trim();
 
             Set<String> dejaNotifies = new HashSet<>();
+            String texte = null;
             for (RegleAlerte regle : regleRepository.findByVilleIdAndActiveTrue(villeId)) {
                 if (dejaNotifies.add(regle.getUserId())) {
-                    dispatcher.notifier(regle.getUserId(),
-                            "Signalement (ville " + villeId + ") : " + description,
-                            OrigineAlerte.SIGNALEMENT, regle);
+                    if (texte == null) {
+                        texte = "Signalement " + textes.lieu(villeId) + " : " + description;
+                    }
+                    dispatcher.notifier(regle.getUserId(), texte, OrigineAlerte.SIGNALEMENT, regle);
                 }
             }
         } catch (NumberFormatException e) {
