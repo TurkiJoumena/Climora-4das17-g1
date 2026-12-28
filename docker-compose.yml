@@ -169,7 +169,7 @@ services:
       retries: 12
 
   ms5-previsions:
-    image: hanin328/climora-ms5-previsions:1.0
+    image: hanin328/climora-ms5-previsions:1.1
     container_name: climora-ms5
     depends_on:
       <<: *depend-infra
@@ -201,7 +201,7 @@ services:
       retries: 12
 
   ms6-planificateur:
-    image: joumena/climora-planification:v1
+    image: joumena/climora-planification:v2
     container_name: climora-ms6
     depends_on:
       <<: *depend-infra
