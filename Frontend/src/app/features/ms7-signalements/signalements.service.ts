@@ -40,8 +40,10 @@ export function enErreur(e: unknown): ApiErreur {
   return x && typeof x.statut === 'number' && typeof x.message === 'string' ? (x as ApiErreur) : versApiErreur(e);
 }
 
+// ms7 enregistre ses dates en utc (DateTime.UtcNow) mais les renvoie sans fuseau : on l'ajoute avant de convertir
 export function heureLocale(iso: string): string {
-  return new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+  const utc = /(z|[+-]\d{2}:?\d{2})$/i.test(iso) ? iso : `${iso}Z`;
+  return new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(utc));
 }
 
 @Injectable({ providedIn: 'root' })
