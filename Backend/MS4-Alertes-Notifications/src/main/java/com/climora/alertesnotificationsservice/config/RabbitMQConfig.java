@@ -10,6 +10,7 @@ public class RabbitMQConfig {
     public static final String WEATHER_QUEUE = "weatherQueue";
     public static final String FORECAST_QUEUE = "forecastQueue";
     public static final String SIGNALEMENT_QUEUE = "signalementQueue";
+    public static final String STATION_UNAVAILABLE_QUEUE = "stationUnavailableQueue";
 
     @Bean
     public Queue alerteQueue() {
@@ -29,5 +30,10 @@ public class RabbitMQConfig {
     @Bean
     public Queue signalementQueue() {
         return new Queue(SIGNALEMENT_QUEUE, true);
+    }
+
+    @Bean
+    public Queue stationUnavailableQueue() {
+        return new Queue(STATION_UNAVAILABLE_QUEUE, true);
     }
 }
