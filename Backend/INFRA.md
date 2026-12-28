@@ -107,9 +107,9 @@ Le `docker-compose.yml` (à la racine de cette branche) lance tout Climora à pa
 | MS1 Localisation | `mimi200/climora-ms1:v1` | Mariem |
 | MS2 Stations & sources | `aladhouib/ms2:1.1` | Ala |
 | MS3 Météo actuelle | `rabi32004/climora-ms3-meteo-actuelle:v1` | Yosr |
-| MS4 Alertes & notifications | `malekdabbek/ms4-alertes:v1.0` | Malek |
+| MS4 Alertes & notifications | `malekdabbek/ms4-alertes:v1.1` | Malek |
 | MS5 Prévisions | `hanin328/climora-ms5-previsions:1.0` | Hanin |
-| MS6 Planificateur d'activités | `joumena/climora-planification:v1` | Joumena |
+| MS6 Planificateur d'activités | `joumena/climora-planification:v2` | Joumena |
 | MS7 Signalements | `hanin328/climora-ms7-signalements:1.0` | Hanin |
 
 Avec eux : RabbitMQ, Keycloak (le realm `climora-realm.json` est importé au démarrage), 2 MongoDB, 2 PostgreSQL et 1 MySQL, chacun avec son volume. MS7 est en C# : ses réglages passent par des variables avec un double tiret bas (`Services__Ms1Url`, `Keycloak__MetadataAddress`...). Seuls la Gateway (8080), Keycloak (8180), Eureka (8761) et RabbitMQ (5672, interface 15672) sont ouverts sur votre PC : les services et les bases ne sont joignables que par la Gateway.
@@ -122,8 +122,9 @@ Chaque service reçoit ses adresses par des variables d'environnement (Eureka, R
 2. À la racine : `copy .env.example .env` (cmd) ou `cp .env.example .env` (WSL). Le `.env` reste sur votre PC (il est dans `.gitignore`).
 3. `docker compose up -d`, toujours à la racine. La première fois, Docker télécharge les images (quelques minutes).
 4. Vérifier : `docker compose ps`, Eureka sur http://localhost:8761 (les services arrivent en 1 à 2 minutes), RabbitMQ sur http://localhost:15672 (guest / guest), Swagger commun sur http://localhost:8080/swagger-ui.html. Les logs d'un service : `docker compose logs -f ms2-stations-sources`.
-5. Comptes de test, une seule fois : console http://localhost:8180/admin (admin / admin) → realm `climora` → Users → Create user, avec e-mail, prénom et nom (sinon Postman refuse le jeton) → Credentials : mot de passe, « Temporary » désactivé → Role mapping. Un administrateur avec `ADMIN` **et** `USER` (MS4 demande `USER` partout), un utilisateur avec `USER`. Les comptes restent d'un démarrage à l'autre.
-6. Arrêter : `docker compose down` (les données restent). Tout effacer, bases et comptes compris : `docker compose down -v`.
+5. Comptes de test, une seule fois, dans WSL à la racine : `bash scripts/creer-comptes.sh admin:ADMIN,USER prenom1:USER prenom2:USER` (un compte `nom:ROLES` par argument). Le script demande un mot de passe commun à ces comptes, sans l'enregistrer nulle part, et remplit e-mail, prénom et nom (sinon Keycloak refuse le jeton). L'administrateur a `ADMIN` **et** `USER` (MS4 demande `USER` partout). Les comptes restent d'un démarrage à l'autre. À la main aussi : console http://localhost:8180/admin (admin / admin) → realm `climora` → Users. Pour le bouton « S'inscrire » du front, une fois : `bash scripts/activer-inscription.sh` (inscription ouverte sur la page de Keycloak, pages en français, rôle `USER` donné à chaque nouveau compte).
+6. Données de test, une seule fois : `python3 scripts/donnees-test.py admin prenom1 prenom2` (le compte admin d'abord). Il passe par la Gateway et crée des villes (MS1), les villes suivies de chacun, des règles d'alerte (MS4), une mesure par ville (MS3), les prévisions (MS5), des types d'activités et une activité par personne (MS6), des signalements avec des votes (MS7). Relancé, il ne crée pas de doublons ; le résumé à la fin dit quelle étape a échoué.
+7. Arrêter : `docker compose down` (les données restent). Tout effacer, bases et comptes compris : `docker compose down -v`.
 
 Port 8080 déjà pris sur votre PC (Oracle chez Ala) : mettez `GATEWAY_PORT=8093` dans `.env`, la Gateway sera sur http://localhost:8093.
 
@@ -135,7 +136,7 @@ Port 8080 déjà pris sur votre PC (Oracle chez Ala) : mettez `GATEWAY_PORT=8093
 
 ### Le front
 
-Il n'est pas encore dans le docker-compose : les pages de chacun sont sur sa branche. En attendant, lancez `ng serve` dans votre branche, avec le proxy `/api` vers la Gateway (http://localhost:8080, ou 8093).
+Il n'est pas encore dans le docker-compose. Les pages de tout le monde sont réunies sur la branche `integration` (le front de chaque branche, fusionné et vérifié avec `ng build`). Dans son dossier `Frontend` : `npm install` la première fois, puis `npx ng serve --proxy-config proxy.local.json`, avec un `proxy.local.json` à vous (à ne pas commiter) qui envoie `/api` vers la Gateway (http://localhost:8080, ou 8093). Le site est sur http://localhost:4200.
 
 ## Ce que chaque service doit aligner
 
@@ -151,6 +152,6 @@ Si votre nom ou vos chemins diffèrent du tableau, dites-le : on corrige la rout
 
 ## Ce qui manque encore
 
-- Le front dans le docker-compose : quand les pages de chacun seront dans un même `Frontend` (un Dockerfile, et nginx qui renvoie `/api` vers la Gateway).
+- Le front dans le docker-compose : un Dockerfile pour le front de la branche `integration`, et nginx qui renvoie `/api` vers la Gateway.
 - Config Server : en attente de la réponse du prof.
 - CORS : inutile tant que le front passe par le proxy d'Angular (plus tard, par nginx).
