@@ -13,6 +13,7 @@ public class RabbitMQConfig {
     public static final String STATION_CREATED_QUEUE = "stationCreatedQueue";
     public static final String STATION_ASSOCIATED_QUEUE = "stationAssociatedQueue";
     public static final String STATION_UNAVAILABLE_QUEUE = "stationUnavailableQueue";
+    public static final String STATION_ADDED_QUEUE = "stationAddedQueue";
     public static final String SOURCE_EXCHANGE = "source.exchange";
 
     @Bean
@@ -28,6 +29,12 @@ public class RabbitMQConfig {
     @Bean
     public Queue stationUnavailableQueue() {
         return new Queue(STATION_UNAVAILABLE_QUEUE, true);
+    }
+
+    // nouvelle station avec sa ville, annoncee par ms4 a tous les utilisateurs
+    @Bean
+    public Queue stationAddedQueue() {
+        return new Queue(STATION_ADDED_QUEUE, true);
     }
 
     // chaque service lie sa propre file avec la cle source.changed.OBSERVATION ou source.changed.PREVISION
