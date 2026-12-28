@@ -70,6 +70,11 @@ export class Session {
     void this.keycloak.login();
   }
 
+  // formulaire d'inscription de keycloak : le nouveau compte revient connecte sur le site
+  sInscrire(): void {
+    void this.keycloak.register();
+  }
+
   seDeconnecter(): void {
     void this.keycloak.logout({ redirectUri: window.location.origin });
   }
