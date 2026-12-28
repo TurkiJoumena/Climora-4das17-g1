@@ -108,7 +108,7 @@ services:
       retries: 12
 
   ms3-meteo-actuelle:
-    image: rabi32004/climora-ms3-meteo-actuelle:v1
+    image: aladhouib/climora-ms3-meteo-actuelle:1.0
     container_name: climora-ms3
     depends_on:
       <<: *depend-infra
