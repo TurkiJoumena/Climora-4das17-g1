@@ -1,14 +1,12 @@
 import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-pied-de-page',
-  imports: [RouterLink],
   template: `
     <footer class="pied">
       <div class="conteneur pied__ligne">
         <p>Données météo : AviationWeather.gov (NOAA), Open-Meteo et MET Norway, sous licence CC BY 4.0.</p>
-        <p>Climora, équipe Butterflies, ESPRIT 4DAS17. <a routerLink="/guide">Guide des composants</a></p>
+        <p>Climora, équipe Butterflies, ESPRIT 4DAS17.</p>
       </div>
     </footer>
   `,
