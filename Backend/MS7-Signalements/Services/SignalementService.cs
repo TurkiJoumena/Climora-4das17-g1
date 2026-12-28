@@ -180,7 +180,7 @@ namespace MS7_Signalements_Communautaires.Services
             _context.Moderations.Add(moderation);
             await _context.SaveChangesAsync();
 
-            // Signalement confirmé : prévenir MS4 (RabbitMQ)
+            // Signalement confirme : prevenir MS4 (RabbitMQ)
             if (dto.Action == ActionModeration.VALIDER)
             {
                 await _publisher.PublierAsync(
@@ -212,6 +212,25 @@ namespace MS7_Signalements_Communautaires.Services
                     SignalementId = m.SignalementId
                 })
                 .ToListAsync();
+        }
+
+        // 7. Supprimer un signalement (avec ses votes et ses modérations)
+        public async Task<bool> DeleteAsync(int signalementId)
+        {
+            var signalement = await _context.Signalements
+                .FindAsync(signalementId);
+
+            if (signalement == null)
+                return false;
+
+            _context.Votes.RemoveRange(
+                _context.Votes.Where(v => v.SignalementId == signalementId));
+            _context.Moderations.RemoveRange(
+                _context.Moderations.Where(m => m.SignalementId == signalementId));
+            _context.Signalements.Remove(signalement);
+
+            await _context.SaveChangesAsync();
+            return true;
         }
     }
 }

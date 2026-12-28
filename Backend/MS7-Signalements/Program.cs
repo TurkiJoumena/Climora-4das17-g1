@@ -3,6 +3,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
 using MS7_Signalements_Communautaires.Data;
 using MS7_Signalements_Communautaires.Services;
 using Steeltoe.Discovery.Eureka;
@@ -74,18 +75,38 @@ builder.Services.AddEurekaDiscoveryClient();
 builder.Services.AddScoped<SignalementService>();
 builder.Services.AddScoped<SignalementPublisher>();   // envoi RabbitMQ vers MS4
 
+// Erreurs au format standard Problem Details (RFC 7807)
+builder.Services.AddProblemDetails();
+
 // Les enums sont lus et écrits en texte (ex. "PLUIE_FORTE")
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(
         new System.Text.Json.Serialization.JsonStringEnumConverter()));
 
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    // bouton "Authorize" : on colle le jeton Keycloak (sans le mot Bearer)
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        Description = "Jeton JWT Keycloak (realm climora)"
+    });
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+    });
+});
 builder.Services.AddHttpClient();
 builder.Services.AddHttpClient<LocalisationService>();   // MS1
 builder.Services.AddHttpClient<MeteoService>();          // MS3
 
 var app = builder.Build();
+
+// Erreurs non prévues : réponse Problem Details (sans trace technique)
+app.UseExceptionHandler();
 
 // Creation des tables au demarrage (MySQL peut mettre quelques secondes a etre pret)
 for (var essai = 1; essai <= 20; essai++)
@@ -113,5 +134,8 @@ app.UseSwaggerUI();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+
+// Adresse de santé annoncée à Eureka
+app.MapGet("/health", () => Results.Ok(new { status = "UP" })).AllowAnonymous();
 
 app.Run();
