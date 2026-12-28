@@ -42,6 +42,14 @@ public class TexteAlerteService {
                 .replace("RISQUE", "risquée");
     }
 
+    // message de ms2 : "Station indisponible : Tunis-Carthage (DTTA), statut MAINTENANCE"
+    public String station(Long villeId, String detail) {
+        String station = detail.replaceFirst("^Station indisponible : ", "")
+                .replace(", statut MAINTENANCE", " est en maintenance")
+                .replace(", statut HORS_SERVICE", " est hors service");
+        return "Station météo " + lieu(villeId) + " : " + station + ", les relevés de cette ville peuvent manquer.";
+    }
+
     // 12.0 donne "12", 18.25 donne "18.3"
     private String nombre(double valeur) {
         double arrondi = Math.round(valeur * 10) / 10.0;
