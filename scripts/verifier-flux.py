@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # verifie les echanges entre services : ms5 -> ms4 (previsions), ms6 -> ms4 (activites), ms3 -> ms1 (villes suivies),
-# ms2 -> ms4 (stations), le config server, la securite de ms3, ms2 -> ms1 -> ms2 (ville d'une nouvelle station)
+# ms2 -> ms4 (stations), le config server (7 services), la securite de ms3, ms2 -> ms1 -> ms2 (ville d'une nouvelle station)
 # et ms2 -> ms3 (source d'observation active)
 # a lancer dans wsl, a la racine de la branche infra, compose demarre et donnees de test creees :
 #   python3 scripts/verifier-flux.py admin ala
@@ -17,6 +17,8 @@ import urllib.request
 from pathlib import Path
 
 JETON_URL = "http://localhost:8180/realms/climora/protocol/openid-connect/token"
+# la gateway repond 502, 503 ou 504 tant qu'un service demarre ou n'est pas encore dans eureka
+PAS_PRET = (502, 503, 504)
 
 
 def port_gateway():
@@ -107,23 +109,31 @@ def main():
     bilan = []
 
     print("\n== 1. MS5 previsions -> MS4 alertes")
+    debut = time.time()
     code, villes = appel("GET", f"{base}/api/villes?nom=")
     ville_id = villes[0]["id"] if code == 200 and villes else 1
-    appel("POST", f"{base}/api/previsions/actualisations?villeId={ville_id}", jeton_admin)
-    time.sleep(3)
-    lignes = logs("ms4-alertes-notifications", ["ForecastUpdated", "vision ignor"])
+    code_ms5, _ = appel("POST", f"{base}/api/previsions/actualisations?villeId={ville_id}", jeton_admin)
+    print(f"   reponse de ms5 : {code_ms5}")
+    lignes = attendre_logs("ms4-alertes-notifications", ["ForecastUpdated", "vision ignor"], debut)
     for ligne in lignes[-2:]:
         print("   ms4 :", ligne)
     if any("ignor" in ligne for ligne in lignes):
         bilan.append(("1. MS5 -> MS4", "PROBLEME : ms4 recoit le message de ms5 mais l'ignore (format)"))
     elif lignes:
         bilan.append(("1. MS5 -> MS4", "ok : ms4 comprend le message"))
+    elif code_ms5 in PAS_PRET:
+        bilan.append(("1. MS5 -> MS4", f"PROBLEME : ms5 pas encore pret ({code_ms5}), attendre 1 minute et relancer"))
     else:
-        bilan.append(("1. MS5 -> MS4", "PROBLEME : aucun message de ms5 recu par ms4"))
+        bilan.append(("1. MS5 -> MS4", f"PROBLEME : aucun message de ms5 recu par ms4 (ms5 a repondu {code_ms5})"))
 
     print(f"\n== 2. MS6 activites -> MS4 alertes (activite de {nom} reevaluee)")
     code, activites = appel("GET", f"{base}/api/activites/me", jeton_user)
-    if code != 200 or not activites:
+    print(f"   reponse de ms6 : {code}")
+    if code in PAS_PRET:
+        bilan.append(("2. MS6 -> MS4", f"PROBLEME : ms6 pas encore pret ({code}), attendre 1 minute et relancer"))
+    elif code != 200:
+        bilan.append(("2. MS6 -> MS4", f"PROBLEME : ms6 repond {code}"))
+    elif not activites:
         bilan.append(("2. MS6 -> MS4", f"non verifie : {nom} n'a pas d'activite (lancer donnees-test.py)"))
     else:
         activite = activites[0]
@@ -173,11 +183,15 @@ def main():
     fichiers = [s.get("name", "") for s in config.get("propertySources", [])] if code == 200 and isinstance(config, dict) else []
     for nom_fichier in fichiers:
         print("   envoye a ms2 :", nom_fichier.split("/")[-1])
-    lus = [s for s in ("ms1-localisation", "ms2-stations-sources", "ms3-meteo-actuelle", "ms4-alertes-notifications")
-           if logs(s, ["Fetching config from server", "Located environment"], depuis=None)]
+    services = ("ms1-localisation", "ms2-stations-sources", "ms3-meteo-actuelle", "ms4-alertes-notifications",
+                "ms5-previsions", "ms6-planificateur", "ms7-signalements")
+    # java : lignes de spring cloud config ; ms7 (c#) : ligne ecrite par son Program.cs
+    motifs = ["Fetching config from server", "Located environment", "Config server : ms7", "Config server : config-server"]
+    lus = [s for s in services if logs(s, motifs, depuis=None)]
     print("   services qui l'ont lu au demarrage :", ", ".join(lus) or "aucun")
-    bilan.append(("5. Config Server", f"ok : {len(lus)} services sur 4 l'ont lu" if fichiers and len(lus) == 4
-                  else f"PROBLEME : reponse {code}, {len(lus)} services sur 4 l'ont lu"))
+    manquent = [s for s in services if s not in lus]
+    bilan.append(("5. Config Server", f"ok : les {len(services)} services l'ont lu" if fichiers and not manquent
+                  else f"PROBLEME : reponse {code}, pas lu par : {', '.join(manquent) or 'aucun'}"))
 
     print(f"\n== 6. securite de MS3 (suppression d'une mesure par {nom}, qui n'est pas admin)")
     code, _ = appel("DELETE", f"{base}/api/mesures/verification-securite", jeton_user)

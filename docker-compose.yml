@@ -41,9 +41,9 @@ services:
     ports:
       - "8761:8761"
 
-  # config server : ms1, ms2, ms3 et ms4 y lisent leur configuration au demarrage (Backend/config-server)
+  # config server : les 7 services y lisent leur configuration au demarrage (Backend/config-server)
   config-server:
-    image: aladhouib/climora-config-server:1.0
+    image: aladhouib/climora-config-server:1.1
     container_name: climora-config-server
     depends_on:
       - eureka
@@ -163,7 +163,7 @@ services:
       retries: 12
 
   ms4-alertes-notifications:
-    image: aladhouib/climora-ms4-alertes:1.2
+    image: aladhouib/climora-ms4-alertes:1.3
     container_name: climora-ms4
     depends_on:
       <<: *depend-infra
@@ -207,9 +207,11 @@ services:
       <<: *depend-infra
       postgres-ms5:
         condition: service_healthy
+      config-server:
+        condition: service_healthy
     environment:
       <<: *java-env
-      SPRING_CLOUD_CONFIG_ENABLED: "false"
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-ms5:5432/previsions_db
       SPRING_DATASOURCE_USERNAME: postgres
       DB_PASSWORD: ${MS5_DB_PASSWORD:?a definir dans .env}
@@ -233,14 +235,17 @@ services:
       retries: 12
 
   ms6-planificateur:
-    image: joumena/climora-planification:v2
+    image: aladhouib/climora-ms6-planification:1.0
     container_name: climora-ms6
     depends_on:
       <<: *depend-infra
       postgres-ms6:
         condition: service_healthy
+      config-server:
+        condition: service_healthy
     environment:
       <<: *java-env
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-ms6:5432/climora_planification
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: ${MS6_DB_PASSWORD:?a definir dans .env}
@@ -263,14 +268,17 @@ services:
       retries: 12
 
   ms7-signalements:
-    image: hanin328/climora-ms7-signalements:1.0
+    image: aladhouib/climora-ms7-signalements:1.0
     container_name: climora-ms7
     depends_on:
       <<: *depend-infra
       mysql-ms7:
         condition: service_healthy
+      config-server:
+        condition: service_healthy
     environment:
       # en c#, le double tiret bas remplace les ":" de appsettings.json
+      Spring__Cloud__Config__Uri: http://config-server:8888
       ConnectionStrings__DefaultConnection: "Server=mysql-ms7;Port=3306;Database=ms7_signalements_db;User=root;Password=${MS7_DB_PASSWORD:?a definir dans .env};"
       Eureka__Client__ServiceUrl: http://eureka:8761/eureka/
       Eureka__Instance__PreferIpAddress: "true"
