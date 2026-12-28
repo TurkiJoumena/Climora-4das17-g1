@@ -81,7 +81,8 @@ public class ActivityServiceImpl implements IActivityService {
                 + " : " + evaluation.getVerdict()
                 + " (score : " + evaluation.getScore() + "/100)";
 
-        alerteProducer.envoyerMessage(message);
+        // ms4 lit "userId|texte" pour savoir qui prevenir
+        alerteProducer.envoyerMessage(updatedActivity.getUserId() + "|" + message);
 
         return updatedActivity;
     }
@@ -164,7 +165,8 @@ public class ActivityServiceImpl implements IActivityService {
                 + " : " + evaluation.getVerdict()
                 + " (score : " + evaluation.getScore() + "/100)";
 
-        alerteProducer.envoyerMessage(message);
+        // ms4 lit "userId|texte" pour savoir qui prevenir
+        alerteProducer.envoyerMessage(updatedActivity.getUserId() + "|" + message);
 
         return updatedActivity;
     }
