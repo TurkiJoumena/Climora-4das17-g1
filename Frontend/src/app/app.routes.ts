@@ -38,7 +38,6 @@ export const routes: Routes = [
         loadChildren: () => import('./features/ms6-planificateur-activites/ms6.routes').then((m) => m.ms6FrontRoutes),
       },
       { path: 'signalements', loadChildren: () => import('./features/ms7-signalements/ms7.routes').then((m) => m.ms7FrontRoutes) },
-      { path: 'guide', title: 'Guide des composants - Climora', loadComponent: () => import('./pages/guide/guide').then((m) => m.Guide) },
       { path: '**', title: 'Page introuvable - Climora', loadComponent: () => import('./pages/page-introuvable/page-introuvable').then((m) => m.PageIntrouvable) },
     ],
   },
