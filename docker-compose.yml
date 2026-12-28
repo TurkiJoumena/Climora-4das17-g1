@@ -169,7 +169,7 @@ services:
       retries: 12
 
   ms5-previsions:
-    image: hanin328/climora-ms5-previsions:1.1
+    image: hanin328/climora-ms5-previsions:1.0
     container_name: climora-ms5
     depends_on:
       <<: *depend-infra
