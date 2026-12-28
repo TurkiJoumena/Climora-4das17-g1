@@ -23,7 +23,7 @@ Autour d'eux : Eureka (8761), la Gateway (8080), le Config Server (8888), Keyclo
 - Le front n'appelle que la Gateway (`/api/...`) et la page de connexion de Keycloak.
 - La Gateway contrôle le jeton, puis envoie chaque requête au bon service, qu'elle trouve dans Eureka. Chaque service vérifie ensuite le rôle.
 - Au démarrage, chaque service lit sa configuration dans le Config Server (`Backend/config-server`) : un fichier commun à tous et un fichier à son nom. MS7, écrit en C#, le lit avec Steeltoe.
-- Entre services : appels OpenFeign (par exemple MS6 demande à MS5 la prévision du jour de l'activité) et messages RabbitMQ : MS2 prévient MS1 de chaque nouvelle station (MS1 répond avec la ville la plus proche), MS3 et MS5 quand leur source active change, MS4 quand une station est hors service ; MS4 transforme les mesures, les prévisions, les évaluations d'activités et les signalements validés en notifications, sur le site et par e-mail.
+- Entre services : appels OpenFeign (par exemple MS6 demande à MS5 la prévision du jour de l'activité) et messages RabbitMQ : MS2 prévient MS1 de chaque nouvelle station (MS1 répond avec la ville la plus proche), MS3 et MS5 quand leur source active change, MS4 quand une station est hors service (MS4 prévient alors ceux qui ont une alerte sur la ville de cette station, que MS1 a donnée à sa création) ; MS4 transforme les mesures, les prévisions, les évaluations d'activités et les signalements validés en notifications, sur le site et par e-mail.
 - Tout tourne avec Docker Compose, à partir des images Docker Hub de chacun.
 
 ## Lancer Climora

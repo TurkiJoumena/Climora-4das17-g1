@@ -13,6 +13,8 @@ export interface Station {
   longitude: number;
   statut: StatutStation;
   sourceId: number;
+  // ville la plus proche, donnee par ms1 apres la creation de la station
+  villeNom?: string | null;
 }
 
 export interface Source {
