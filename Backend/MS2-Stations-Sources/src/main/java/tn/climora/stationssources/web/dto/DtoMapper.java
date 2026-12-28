@@ -14,7 +14,7 @@ public final class DtoMapper {
 
     public static StationResponse toResponse(Station s) {
         return new StationResponse(s.getId(), s.getNom(), s.getCodeExterne(), s.getLatitude(), s.getLongitude(),
-                s.getStatut(), s.getSource() == null ? null : s.getSource().getId());
+                s.getStatut(), s.getSource() == null ? null : s.getSource().getId(), s.getVilleNom());
     }
 
     public static SourceResponse toResponse(SourceDonnees src, List<Station> stations) {

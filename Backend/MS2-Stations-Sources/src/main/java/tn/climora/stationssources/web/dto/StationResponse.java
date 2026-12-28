@@ -9,5 +9,6 @@ public record StationResponse(
         Double latitude,
         Double longitude,
         StatutStation statut,
-        Long sourceId) {
+        Long sourceId,
+        String villeNom) {
 }
