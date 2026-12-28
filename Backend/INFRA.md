@@ -107,7 +107,7 @@ Le `docker-compose.yml` (à la racine de cette branche) lance tout Climora à pa
 | MS1 Localisation | `mimi200/climora-ms1:v1` | Mariem |
 | MS2 Stations & sources | `aladhouib/ms2:1.1` | Ala |
 | MS3 Météo actuelle | `rabi32004/climora-ms3-meteo-actuelle:v1` | Yosr |
-| MS4 Alertes & notifications | `malekdabbek/ms4-alertes:v1.0` | Malek |
+| MS4 Alertes & notifications | `malekdabbek/ms4-alertes:v1.1` | Malek |
 | MS5 Prévisions | `hanin328/climora-ms5-previsions:1.0` | Hanin |
 | MS6 Planificateur d'activités | `joumena/climora-planification:v1` | Joumena |
 | MS7 Signalements | `hanin328/climora-ms7-signalements:1.0` | Hanin |

@@ -134,7 +134,7 @@ services:
       retries: 12
 
   ms4-alertes-notifications:
-    image: malekdabbek/ms4-alertes:v1.0
+    image: malekdabbek/ms4-alertes:v1.1
     container_name: climora-ms4
     depends_on:
       <<: *depend-infra
