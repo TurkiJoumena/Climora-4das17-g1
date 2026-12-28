@@ -33,6 +33,11 @@ public class Station {
     @JoinColumn(name = "source_id")
     private SourceDonnees source;
 
+    // ville la plus proche, renvoyee par ms1 apres la creation de la station
+    private Long villeId;
+
+    private String villeNom;
+
     public void mettreEnMaintenance() {
         this.statut = StatutStation.MAINTENANCE;
     }

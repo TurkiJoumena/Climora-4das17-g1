@@ -74,6 +74,10 @@ public class StationServiceImpl implements IStationService {
         if (statut != StatutStation.EN_SERVICE) {
             String message = "Station indisponible : " + savedStation.getNom()
                     + " (" + savedStation.getCodeExterne() + "), statut " + statut;
+            // "villeId|texte" quand ms1 a donne la ville : ms4 previent ceux qui ont une alerte sur cette ville
+            if (savedStation.getVilleId() != null) {
+                message = savedStation.getVilleId() + "|" + message;
+            }
             stationProducer.envoyerNotification(message);
         }
         return savedStation;
