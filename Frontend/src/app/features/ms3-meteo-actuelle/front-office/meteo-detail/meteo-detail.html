@@ -1,12 +1,117 @@
 <app-en-tete-page
   titre="Météo actuelle"
-  description="Le détail des conditions mesurées dans la ville choisie."
+  description="Les dernières conditions mesurées dans la ville choisie, et ses derniers relevés."
 />
 
-<app-a-faire responsable="Yosr (MS3)" api="/api/meteo, /api/mesures">
-  <ul>
-    <li>Température, ressenti et conditions.</li>
-    <li>Vent, humidité, pression et visibilité.</li>
-    <li>Derniers relevés de la ville.</li>
-  </ul>
-</app-a-faire>
+@if (erreurVilles(); as e) {
+  <app-alerte-erreur [erreur]="e" titre="La liste des villes n'a pas pu être chargée" />
+}
+
+<div class="champ selecteur">
+  <label for="ville-meteo" class="champ__label">Ville</label>
+  <select id="ville-meteo" class="champ__controle" (change)="choisirVille($any($event.target).value)">
+    @for (v of villes(); track v.id) {
+      <option [value]="v.id" [selected]="v.id === villeId()">{{ v.name }}, {{ v.country }}</option>
+    }
+  </select>
+</div>
+
+@if (etat().chargement) {
+  <p class="texte-doux" aria-live="polite">Chargement de la météo…</p>
+} @else if (etat().erreur; as e) {
+  <app-alerte-erreur [erreur]="e" titre="La météo n'a pas pu être chargée" />
+} @else {
+  <section class="bloc" aria-live="polite">
+    <h2>{{ nomVille() || 'Ville choisie' }}</h2>
+    @if (etat().actuelle; as m) {
+      <div class="releve">
+        <div class="releve__principal">
+          <app-icone [nom]="icone(m.condition)" [taille]="56" />
+          <div>
+            <p class="releve__temp nombres">{{ m.temperature | number: '1.0-1' }} °C</p>
+            <p>{{ libelle(m.condition) }}</p>
+            <p class="texte-doux">Relevé du {{ heure(m.dateMesure) }}</p>
+          </div>
+        </div>
+        <dl class="releve__details">
+          <div>
+            <dt>Humidité</dt>
+            <dd class="nombres">{{ m.humidite | number: '1.0-0' }} %</dd>
+          </div>
+          <div>
+            <dt>Vent</dt>
+            <dd class="nombres">{{ m.vitesseVent | number: '1.0-0' }} km/h</dd>
+          </div>
+          @if (m.pression > 0) {
+            <div>
+              <dt>Pression</dt>
+              <dd class="nombres">{{ m.pression | number: '1.0-0' }} hPa</dd>
+            </div>
+          }
+        </dl>
+      </div>
+    } @else {
+      <p class="texte-doux">Pas encore de relevé pour cette ville.</p>
+    }
+  </section>
+
+  @if (etat().historique.length) {
+    <section class="bloc">
+      <h2>Derniers relevés</h2>
+      <div class="tableau-conteneur">
+        <table class="tableau">
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Temps</th>
+              <th scope="col">Température</th>
+              <th scope="col">Humidité</th>
+              <th scope="col">Vent</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of etat().historique; track $index) {
+              <tr>
+                <td>{{ heure(r.dateMesure) }}</td>
+                <td>{{ libelle(r.condition) }}</td>
+                <td class="nombres">{{ r.temperature | number: '1.0-1' }} °C</td>
+                <td class="nombres">{{ r.humidite | number: '1.0-0' }} %</td>
+                <td class="nombres">{{ r.vitesseVent | number: '1.0-0' }} km/h</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+}
+
+<section class="bloc">
+  <h2>Mes villes suivies</h2>
+  @if (session.connecte()) {
+    <p class="texte-doux">Un nouveau relevé est demandé pour chacune des villes que vous suivez.</p>
+    <button type="button" class="btn btn-primaire" (click)="actualiser()" [disabled]="actualisation()">
+      {{ actualisation() ? 'Actualisation…' : 'Actualiser mes villes' }}
+    </button>
+    @if (erreurCollecte(); as e) {
+      <app-alerte-erreur [erreur]="e" titre="Les relevés n'ont pas pu être actualisés" />
+    }
+    @if (collectes(); as liste) {
+      @if (liste.length) {
+        <ul class="collectes" aria-live="polite">
+          @for (c of liste; track $index) {
+            <li>
+              <span class="badge {{ statut(c.statut).badge }}">{{ statut(c.statut).libelle }}</span>
+              {{ c.nomVille }}
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="texte-doux">Vous ne suivez encore aucune ville : ajoutez-en depuis la page Mes villes.</p>
+      }
+    }
+  } @else {
+    <p class="texte-doux">Connectez-vous pour actualiser la météo des villes que vous suivez.</p>
+    <button type="button" class="btn btn-secondaire" (click)="session.seConnecter()">Se connecter</button>
+  }
+</section>

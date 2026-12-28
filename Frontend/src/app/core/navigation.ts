@@ -6,6 +6,7 @@ export interface LienMenu {
 // menu du haut, partie utilisateurs (front office)
 export const MENU_PRINCIPAL: LienMenu[] = [
   { libelle: 'Accueil', chemin: '/' },
+  { libelle: 'Météo', chemin: '/meteo' },
   { libelle: 'Prévisions', chemin: '/previsions' },
   { libelle: 'Mes villes', chemin: '/villes' },
   { libelle: 'Activités', chemin: '/activites' },

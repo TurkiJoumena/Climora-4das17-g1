@@ -16,13 +16,14 @@ Projet du module Applications Web Distribuées (ESPRIT, 2026-2027), classe 4DAS1
 | MS6 Planificateur d'activités | activités planifiées, évaluées selon la météo prévue | Joumena Turki | 8086 | PostgreSQL |
 | MS7 Signalements | signalements, votes et modération (C# .NET) | service commun, réalisé par Hanin Lamouchi | 8087 | MySQL |
 
-Autour d'eux : Eureka (8761), la Gateway (8080), Keycloak (8180, realm `climora`, rôles `ADMIN` et `USER`), RabbitMQ (5672, interface sur 15672) et le front Angular (4200).
+Autour d'eux : Eureka (8761), la Gateway (8080), le Config Server (8888), Keycloak (8180, realm `climora`, rôles `ADMIN` et `USER`), RabbitMQ (5672, interface sur 15672) et le front Angular (4200).
 
 ## Comment ça marche
 
 - Le front n'appelle que la Gateway (`/api/...`) et la page de connexion de Keycloak.
 - La Gateway contrôle le jeton, puis envoie chaque requête au bon service, qu'elle trouve dans Eureka. Chaque service vérifie ensuite le rôle.
-- Entre services : appels OpenFeign (par exemple MS6 demande à MS5 la prévision du jour de l'activité) et messages RabbitMQ vers MS4, qui transforme les prévisions, les évaluations d'activités et les signalements validés en notifications.
+- Au démarrage, chaque service lit sa configuration dans le Config Server (`Backend/config-server`) : un fichier commun à tous et un fichier à son nom. MS7, écrit en C#, le lit avec Steeltoe.
+- Entre services : appels OpenFeign (par exemple MS6 demande à MS5 la prévision du jour de l'activité) et messages RabbitMQ : MS2 prévient MS1 de chaque nouvelle station (MS1 répond avec la ville la plus proche), MS3 et MS5 quand leur source active change, MS4 quand une station est hors service ; MS4 transforme les mesures, les prévisions, les évaluations d'activités et les signalements validés en notifications, sur le site et par e-mail.
 - Tout tourne avec Docker Compose, à partir des images Docker Hub de chacun.
 
 ## Lancer Climora
@@ -36,16 +37,16 @@ Prérequis : Docker (avec WSL sous Windows), Node.js pour le front, Python 3 pou
 5. Données de test, une fois : `python3 scripts/donnees-test.py admin prenom1 prenom2`.
 6. Front : dans `Frontend`, `npm install`, puis `npx ng serve` (ajoutez `--proxy-config proxy.local.json`, un fichier à vous avec le bon port, si la Gateway n'est pas sur 8080). Le site est sur http://localhost:4200.
 
-Vérifier les échanges entre services : `python3 scripts/verifier-flux.py admin prenom1`. Arrêter : `docker compose down` (les données restent).
+Vérifier les échanges entre services : `python3 scripts/verifier-flux.py admin prenom1` (8 vérifications : messages RabbitMQ, appels entre services, Config Server lu par les 7 services, sécurité). Ce que le Config Server envoie à un service : http://localhost:8888/MS2-Stations-Sources/default. Arrêter : `docker compose down` (les données restent).
 
-Tous les détails (routes de la Gateway, Keycloak, images, mise à jour d'un service) sont dans [`Backend/INFRA.md`](Backend/INFRA.md).
+Tous les détails (routes de la Gateway, Keycloak, Config Server, images, mise à jour d'un service) sont dans [`Backend/INFRA.md`](Backend/INFRA.md).
 
 ## Le dépôt
 
 | Dossier | Contenu |
 |---|---|
 | `Backend/MS1-Localisation` à `Backend/MS7-Signalements` | le code de chaque microservice, repris de sa branche |
-| `Backend/Gateway`, `Backend/eureka`, `Backend/keycloak` | Gateway, Eureka et realm Keycloak communs |
+| `Backend/Gateway`, `Backend/eureka`, `Backend/config-server`, `Backend/keycloak` | Gateway, Eureka, Config Server et realm Keycloak communs |
 | `Frontend` | le front Angular commun, avec les pages de chacun |
 | `scripts` | comptes de test, inscription, données de test, vérification des échanges |
 | `docker-compose.yml`, `.env.example` | tout Climora en conteneurs |

@@ -27,6 +27,7 @@ export const routes: Routes = [
     component: FrontLayout,
     children: [
       { path: '', title: 'Climora', loadComponent: () => import('./pages/accueil/accueil').then((m) => m.Accueil) },
+      { path: 'meteo', loadChildren: () => import('./features/ms3-meteo-actuelle/ms3.routes').then((m) => m.ms3FrontRoutes) },
       { path: 'villes', loadChildren: () => import('./features/ms1-localisation/ms1.routes').then((m) => m.ms1FrontRoutes) },
       { path: 'stations', loadChildren: () => import('./features/ms2-stations-sources/ms2.routes').then((m) => m.ms2FrontRoutes) },
       { path: 'notifications', loadChildren: () => import('./features/ms4-alertes-notifications/ms4.routes').then((m) => m.ms4FrontRoutes) },
