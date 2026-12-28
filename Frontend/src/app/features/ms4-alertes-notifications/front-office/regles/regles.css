@@ -1,0 +1,4 @@
+@import '../../ms4-commun.css';
+
+.mesure { text-transform: lowercase; }
+.mesure::first-letter { text-transform: uppercase; }

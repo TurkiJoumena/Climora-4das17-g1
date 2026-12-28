@@ -1,11 +1,98 @@
 <app-en-tete-page
   titre="Types d'activités"
-  description="Les activités proposées et les conditions météo qui leur conviennent."
+  description="Les activités proposées et leurs conditions météo."
 />
-
-<app-a-faire responsable="Joumena (MS6)" api="/api/types-activites">
-  <ul>
-    <li>Tableau des types d'activités.</li>
-    <li>Ajout et modification d'un type, avec ses conditions.</li>
-  </ul>
-</app-a-faire>
+<form class="formulaire" [formGroup]="form" (ngSubmit)="enregistrer()">
+  <h2>{{ editionId() === null ? 'Ajouter un type' : 'Modifier un type' }}</h2>
+  <div class="champ">
+    <label class="champ__label" for="type-nom">Nom</label
+    ><input id="type-nom" class="champ__controle" formControlName="nom" />
+    @if (form.controls.nom.invalid && form.controls.nom.touched) {
+      <span class="champ__erreur">Le nom est obligatoire.</span>
+    }
+  </div>
+  <div class="formulaire__actions">
+    <div class="champ">
+      <label class="champ__label" for="temp-min">Température minimale (°C)</label
+      ><input id="temp-min" class="champ__controle" type="number" formControlName="tempMin" />
+    </div>
+    <div class="champ">
+      <label class="champ__label" for="temp-max">Température maximale (°C)</label
+      ><input id="temp-max" class="champ__controle" type="number" formControlName="tempMax" />
+    </div>
+    <div class="champ">
+      <label class="champ__label" for="pluie-max">Pluie maximale (%)</label
+      ><input
+        id="pluie-max"
+        class="champ__controle"
+        type="number"
+        min="0"
+        max="100"
+        formControlName="probabilitePluieMax"
+      />
+    </div>
+  </div>
+  @if (form.touched && form.value.tempMin! > form.value.tempMax!) {
+    <p class="champ__erreur">
+      La température minimale doit être inférieure ou égale à la maximale.
+    </p>
+  }
+  @if (form.controls.probabilitePluieMax.invalid && form.controls.probabilitePluieMax.touched) {
+    <p class="champ__erreur">La probabilité de pluie doit être comprise entre 0 et 100.</p>
+  }
+  <div class="formulaire__actions">
+    <button class="btn btn-primaire" type="submit" [disabled]="enregistrement()">
+      {{ enregistrement() ? 'Enregistrement…' : 'Enregistrer' }}
+    </button>
+    @if (editionId() !== null) {
+      <button class="btn btn-discret" type="button" (click)="reinitialiser()">Annuler</button>
+    }
+  </div>
+</form>
+@if (erreur(); as e) {
+  <p class="champ__erreur" role="alert">{{ messageErreur(e) }}</p>
+}
+<section class="bloc">
+  <div class="bloc__tete">
+    <h2 class="bloc__titre">Types enregistrés</h2>
+    <button class="btn btn-discret" type="button" (click)="charger()">Actualiser</button>
+  </div>
+  @if (chargement()) {
+    <p role="status">Chargement des types…</p>
+  } @else if (types().length === 0) {
+    <p>Aucun type d’activité n’est disponible.</p>
+  } @else {
+    <div class="tableau-conteneur">
+      <table class="tableau">
+        <thead>
+          <tr>
+            <th>Nom</th>
+            <th>Temp. min.</th>
+            <th>Temp. max.</th>
+            <th>Pluie max.</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (type of types(); track type.id) {
+            <tr>
+              <td>{{ type.nom }}</td>
+              <td>{{ type.tempMin ?? '—' }} °C</td>
+              <td>{{ type.tempMax ?? '—' }} °C</td>
+              <td>{{ type.probabilitePluieMax ?? '—' }} %</td>
+              <td>
+                <div class="tableau__actions">
+                  <button class="btn btn-secondaire" type="button" (click)="commencerEdition(type)">
+                    Modifier</button
+                  ><button class="btn btn-discret" type="button" (click)="supprimer(type)">
+                    Supprimer
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

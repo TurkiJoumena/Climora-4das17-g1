@@ -1,9 +1,39 @@
-<section class="bloc" aria-labelledby="meilleur-moment-titre">
+<section class="bloc" aria-labelledby="activites-disponibles-titre">
   <div class="bloc__tete">
-    <h2 id="meilleur-moment-titre" class="bloc__titre">Meilleur moment pour une activité</h2>
-    <a routerLink="/activites" class="bloc__lien">Planifier une activité</a>
+    <h2 id="activites-disponibles-titre" class="bloc__titre">Activités à découvrir</h2>
+    @if (session.connecte()) {
+      <a routerLink="/activites" class="bloc__lien">Planifier une activité</a>
+    }
   </div>
-  <app-a-faire responsable="Joumena (MS6)" api="/api/activites">
-    Prochain créneau conseillé pour l'activité préférée de l'utilisateur.
-  </app-a-faire>
+
+  @if (chargement()) {
+    <p class="texte-doux" role="status">Chargement des activités…</p>
+  } @else if (erreur(); as e) {
+    <app-alerte-erreur [erreur]="e" titre="Les activités ne sont pas disponibles" />
+  } @else if (types().length === 0) {
+    <p class="texte-doux">Aucun type d’activité n’est disponible pour le moment.</p>
+  } @else {
+    <ul class="activites-apercu">
+      @for (type of apercu(); track type.id) {
+        <li class="activites-apercu__carte">
+          <strong>{{ type.nom }}</strong>
+          <span class="activites-apercu__criteres">
+            {{ type.tempMin ?? '—' }} à {{ type.tempMax ?? '—' }} °C · pluie max.
+            {{ type.probabilitePluieMax ?? '—' }} %
+          </span>
+        </li>
+      }
+    </ul>
+    @if (autresTypes() > 0) {
+      <p class="activites-apercu__autres">Et {{ autresTypes() }} autre(s) type(s) à découvrir.</p>
+    }
+  }
+  @if (!session.connecte()) {
+    <div class="activites-apercu__action">
+      <p>Connectez-vous pour choisir une activité, une ville et une date.</p>
+      <button type="button" class="btn btn-primaire" (click)="session.seConnecter()">
+        <app-icone nom="utilisateur" [taille]="16" />Se connecter
+      </button>
+    </div>
+  }
 </section>

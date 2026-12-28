@@ -1,6 +1,20 @@
 <section class="bloc" aria-labelledby="aujourdhui-titre">
   <h2 id="aujourdhui-titre" class="bloc__titre">Aujourd'hui</h2>
-  <app-a-faire responsable="Hanin (MS5)" api="/api/previsions">
-    Températures et temps prévus heure par heure.
-  </app-a-faire>
+
+  @if (p.chargement()) {
+  <p class="texte-doux" aria-live="polite">Chargement des prévisions…</p>
+  } @else if (p.erreur(); as e) {
+  <app-alerte-erreur [erreur]="e" titre="Les prévisions n'ont pas pu être chargées" />
+  } @else if (p.aujourdhui(); as j) {
+  <div class="aujourdhui">
+    <app-icone [nom]="ICONE[j.condition]" [taille]="48" />
+    <div>
+      <p class="aujourdhui__temp">{{ degres(j.tempMax) }}</p>
+      <p class="texte-doux">{{ LIBELLE[j.condition] }}, minimum {{ degres(j.tempMin) }}</p>
+      <p class="texte-doux">{{ j.probabilitePluie ?? 0 }} % de risque de pluie</p>
+    </div>
+  </div>
+  } @else {
+  <p class="texte-doux">Pas encore de prévision pour cette ville.</p>
+  }
 </section>

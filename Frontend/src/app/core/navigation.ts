@@ -10,6 +10,7 @@ export const MENU_PRINCIPAL: LienMenu[] = [
   { libelle: 'Mes villes', chemin: '/villes' },
   { libelle: 'Activités', chemin: '/activites' },
   { libelle: 'Signalements', chemin: '/signalements' },
+  { libelle: 'Mes alertes', chemin: '/notifications/regles' },
 ];
 
 // onglets de l'administration (back office), un par microservice
@@ -17,7 +18,6 @@ export const MENU_ADMIN: LienMenu[] = [
   { libelle: 'Villes', chemin: '/admin/villes' },
   { libelle: 'Sources et stations', chemin: '/admin/sources' },
   { libelle: 'Collectes', chemin: '/admin/collectes' },
-  { libelle: "Règles d'alerte", chemin: '/admin/regles' },
   { libelle: 'Prévisions', chemin: '/admin/previsions' },
   { libelle: "Types d'activités", chemin: '/admin/types-activites' },
   { libelle: 'Signalements', chemin: '/admin/signalements' },

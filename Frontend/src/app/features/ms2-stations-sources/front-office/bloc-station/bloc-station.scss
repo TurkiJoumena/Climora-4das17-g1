@@ -1,0 +1,41 @@
+.station {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.station__icone {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--c-fond);
+  color: var(--c-primaire);
+}
+
+.station__nom {
+  font-family: var(--police-titre);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.station__code {
+  margin-left: 4px;
+  font-family: var(--police-texte);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--c-texte-doux);
+}
+
+.station__detail {
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--c-texte-doux);
+}
+
+.station__source {
+  font-size: 15px;
+}

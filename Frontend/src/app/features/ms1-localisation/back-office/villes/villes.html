@@ -1,11 +1,175 @@
 <app-en-tete-page
-  titre="Villes"
-  description="Le catalogue des villes disponibles dans Climora."
+  titre="Gestion des villes"
+  description="Consultez, ajoutez, modifiez et supprimez les villes disponibles dans Climora."
 />
 
-<app-a-faire responsable="Mariem (MS1)" api="/api/villes">
-  <ul>
-    <li>Tableau des villes : nom, pays, latitude, longitude.</li>
-    <li>Ajout, modification et suppression d'une ville.</li>
-  </ul>
-</app-a-faire>
+<section class="bloc">
+  <h2>{{ villeEnEdition() === null ? 'Ajouter une ville' : 'Modifier une ville' }}</h2>
+
+  <form class="formulaire" (ngSubmit)="enregistrerVille()" #villeForm="ngForm">
+
+    <div class="champ">
+      <label class="champ__label" for="ville-name">Nom de la ville *</label>
+      <input
+        id="ville-name"
+        class="champ__controle"
+        type="text"
+        name="name"
+        [(ngModel)]="formulaire.name"
+        placeholder="Exemple : Tunis"
+        required
+      />
+    </div>
+
+    <div class="champ">
+      <label class="champ__label" for="ville-country">Pays *</label>
+      <input
+        id="ville-country"
+        class="champ__controle"
+        type="text"
+        name="country"
+        [(ngModel)]="formulaire.country"
+        placeholder="Exemple : Tunisie"
+        required
+      />
+    </div>
+
+    <div class="champ">
+      <label class="champ__label" for="ville-latitude">Latitude *</label>
+      <input
+        id="ville-latitude"
+        class="champ__controle"
+        type="number"
+        name="latitude"
+        [(ngModel)]="formulaire.latitude"
+        min="-90"
+        max="90"
+        step="any"
+        required
+      />
+      <small class="champ__aide">Valeur comprise entre -90 et 90.</small>
+    </div>
+
+    <div class="champ">
+      <label class="champ__label" for="ville-longitude">Longitude *</label>
+      <input
+        id="ville-longitude"
+        class="champ__controle"
+        type="number"
+        name="longitude"
+        [(ngModel)]="formulaire.longitude"
+        min="-180"
+        max="180"
+        step="any"
+        required
+      />
+      <small class="champ__aide">Valeur comprise entre -180 et 180.</small>
+    </div>
+
+    <div class="champ">
+      <label class="champ__label" for="ville-timezone">Fuseau horaire</label>
+      <input
+        id="ville-timezone"
+        class="champ__controle"
+        type="text"
+        name="timezone"
+        [(ngModel)]="formulaire.timezone"
+        placeholder="Exemple : Africa/Tunis"
+      />
+    </div>
+
+    <div class="formulaire__actions">
+      <button
+        class="btn btn-primaire"
+        type="submit"
+        [disabled]="villeForm.invalid || enregistrement()"
+      >
+        @if (enregistrement()) {
+          Enregistrement...
+        } @else {
+          {{ villeEnEdition() === null ? 'Ajouter la ville' : 'Enregistrer les modifications' }}
+        }
+      </button>
+
+      @if (villeEnEdition() !== null) {
+        <button
+          class="btn btn-secondaire"
+          type="button"
+          (click)="annulerModification()"
+          [disabled]="enregistrement()"
+        >
+          Annuler
+        </button>
+      }
+    </div>
+  </form>
+</section>
+
+<section class="bloc">
+  <h2>Catalogue des villes</h2>
+
+  <div class="formulaire__actions">
+    <button
+      class="btn btn-secondaire"
+      type="button"
+      (click)="chargerVilles()"
+      [disabled]="chargement()"
+    >
+      Actualiser la liste
+    </button>
+  </div>
+
+  @if (chargement()) {
+    <p>Chargement des villes...</p>
+  } @else if (erreur()) {
+    <p class="alerte-erreur">{{ erreur() }}</p>
+  } @else if (villes().length === 0) {
+    <p>Aucune ville n'est actuellement enregistrée.</p>
+  } @else {
+    <div class="tableau-conteneur">
+      <table class="tableau">
+        <thead>
+          <tr>
+            <th>Nom</th>
+            <th>Pays</th>
+            <th>Latitude</th>
+            <th>Longitude</th>
+            <th>Fuseau horaire</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (ville of villes(); track ville.id) {
+            <tr>
+              <td>{{ ville.name }}</td>
+              <td>{{ ville.country }}</td>
+              <td>{{ ville.latitude }}</td>
+              <td>{{ ville.longitude }}</td>
+              <td>{{ ville.timezone || 'Non renseigné' }}</td>
+              <td>
+                <div class="tableau__actions">
+                  <button
+                    class="btn btn-secondaire"
+                    type="button"
+                    (click)="commencerModification(ville)"
+                  >
+                    Modifier
+                  </button>
+
+                  <button
+                    class="btn btn-discret"
+                    type="button"
+                    (click)="supprimerVille(ville)"
+                  >
+                    Supprimer
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

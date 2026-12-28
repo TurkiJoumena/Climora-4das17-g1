@@ -1,11 +1,75 @@
-<app-en-tete-page
-  titre="Prévisions"
-  description="Le suivi des prévisions récupérées."
-/>
+<app-en-tete-page titre="Prévisions" description="Le suivi des prévisions récupérées pour chaque ville.">
+  <button
+    type="button"
+    class="btn btn-secondaire"
+    [disabled]="toutEnCours() || chargement()"
+    (click)="toutActualiser()"
+  >
+    Tout actualiser
+  </button>
+</app-en-tete-page>
 
-<app-a-faire responsable="Hanin (MS5)" api="/api/previsions">
-  <ul>
-    <li>Contenu à définir avec l'équipe.</li>
-    <li>Si MS5 n'a pas de partie administration, retirer cette page et son onglet.</li>
-  </ul>
-</app-a-faire>
+@if (erreur(); as e) {
+<app-alerte-erreur [erreur]="e" titre="Le suivi n'a pas pu être chargé" />
+}
+
+@if (chargement()) {
+<p class="texte-doux" aria-live="polite">Chargement…</p>
+} @else if (lignes().length === 0) {
+<p class="texte-doux">Aucune ville enregistrée dans MS1.</p>
+} @else {
+<div class="tableau-conteneur">
+  <table class="tableau">
+    <thead>
+    <tr>
+      <th scope="col">Ville</th>
+      <th scope="col">Statut</th>
+      <th scope="col">Dernière génération</th>
+      <th scope="col">Jours</th>
+      <th scope="col"><span class="sr-only">Actions</span></th>
+    </tr>
+    </thead>
+    <tbody>
+    @for (l of lignes(); track l.ville.id) {
+    <tr>
+      <td>
+        {{ l.ville.name }}
+        <span class="tableau__secondaire">{{ l.ville.country }}</span>
+      </td>
+      <td>
+        @if (l.prevision; as p) {
+        @if (ancienne(p)) {
+        <span class="badge badge-attention">À actualiser</span>
+        } @else {
+        <span class="badge badge-succes">À jour</span>
+        }
+        } @else {
+        <span class="badge badge-neutre">Aucune prévision</span>
+        }
+      </td>
+      <td>{{ l.prevision ? heureLocale(l.prevision.dateGeneration) : '–' }}</td>
+      <td>{{ l.prevision ? l.prevision.jours.length : 0 }}</td>
+      <td>
+        <div class="tableau__actions">
+          <button type="button" class="btn btn-secondaire" [disabled]="l.enCours" (click)="actualiser(l)">
+            {{ l.prevision ? 'Actualiser' : 'Générer' }}
+          </button>
+          @if (l.prevision) {
+          <button
+            type="button"
+            class="btn-icone btn-icone--danger"
+            [attr.aria-label]="'Supprimer les prévisions de ' + l.ville.name"
+            [disabled]="l.enCours"
+            (click)="supprimer(l)"
+          >
+            <app-icone nom="poubelle" [taille]="18" />
+          </button>
+          }
+        </div>
+      </td>
+    </tr>
+    }
+    </tbody>
+  </table>
+</div>
+} 

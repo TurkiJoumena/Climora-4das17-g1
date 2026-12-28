@@ -1,0 +1,172 @@
+<div class="tete">
+  <a routerLink="/admin/sources" class="tete__retour"
+    ><app-icone nom="chevron-gauche" [taille]="18" />Sources et stations</a
+  >
+  <app-en-tete-page [titre]="titre" [description]="description()" />
+</div>
+
+<div class="colonnes">
+  <form class="formulaire" [formGroup]="form" (ngSubmit)="enregistrer()">
+    @if (erreur(); as e) {
+      <app-alerte-erreur [erreur]="e" [titre]="titreErreur()" />
+    }
+
+    <div class="champ">
+      <label for="nom" class="champ__label">Nom de la source</label>
+      <input id="nom" class="champ__controle" formControlName="nom" />
+      @if (form.controls.nom.invalid && form.controls.nom.touched) {
+        <p class="champ__erreur">Le nom est obligatoire.</p>
+      }
+    </div>
+
+    <div class="champ">
+      <label for="urlApi" class="champ__label">URL de l'API</label>
+      <input id="urlApi" type="url" class="champ__controle" formControlName="urlApi" />
+      @if (form.controls.urlApi.invalid && form.controls.urlApi.touched) {
+        <p class="champ__erreur">L'URL de l'API est obligatoire.</p>
+      }
+    </div>
+
+    <div class="champ">
+      <label for="urlTest" class="champ__label">URL de test</label>
+      <input
+        id="urlTest"
+        type="url"
+        class="champ__controle"
+        formControlName="urlTest"
+        aria-describedby="urlTest-aide"
+      />
+      <p id="urlTest-aide" class="champ__aide">
+        Une adresse complète qui doit répondre 200 : elle sert à vérifier que la source fonctionne.
+      </p>
+      @if (form.controls.urlTest.invalid && form.controls.urlTest.touched) {
+        <p class="champ__erreur">L'URL de test est obligatoire.</p>
+      }
+    </div>
+
+    @if (!modification) {
+      <fieldset class="choix">
+        <legend>Type de données</legend>
+        <div class="choix__cartes">
+          <label class="choix__carte">
+            <input type="radio" value="OBSERVATION" formControlName="typeDonnees" />
+            <span>
+              <span class="choix__titre">Observation</span>
+              <span class="choix__description"
+                >La météo actuelle, affichée sur la page d'accueil.</span
+              >
+            </span>
+          </label>
+          <label class="choix__carte">
+            <input type="radio" value="PREVISION" formControlName="typeDonnees" />
+            <span>
+              <span class="choix__titre">Prévision</span>
+              <span class="choix__description">Les prévisions heure par heure et sur 7 jours.</span>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="choix">
+        <legend>Mode d'accès</legend>
+        <div class="choix__cartes">
+          <label class="choix__carte">
+            <input type="radio" value="STATION" formControlName="modeAcces" />
+            <span>
+              <span class="choix__titre">Par station</span>
+              <span class="choix__description"
+                >L'API est interrogée avec le code OACI d'une station, par exemple DTTA.</span
+              >
+            </span>
+          </label>
+          <label class="choix__carte">
+            <input type="radio" value="COORDONNEES" formControlName="modeAcces" />
+            <span>
+              <span class="choix__titre">Par coordonnées</span>
+              <span class="choix__description"
+                >L'API est interrogée avec la latitude et la longitude de la ville.</span
+              >
+            </span>
+          </label>
+        </div>
+      </fieldset>
+    }
+
+    <div class="champ">
+      <label for="priorite" class="champ__label">Priorité</label>
+      <input
+        id="priorite"
+        type="number"
+        min="1"
+        class="champ__controle champ__controle--court nombres"
+        formControlName="priorite"
+        aria-describedby="priorite-aide"
+      />
+      <p id="priorite-aide" class="champ__aide">
+        Parmi les sources de secours d'un même type, la plus petite valeur passe en premier.
+      </p>
+      @if (form.controls.priorite.invalid && form.controls.priorite.touched) {
+        <p class="champ__erreur">La priorité est un nombre supérieur ou égal à 1.</p>
+      }
+    </div>
+
+    @if (source(); as s) {
+      @if (s.statut === 'ACTIVE') {
+        <p class="champ__aide">
+          Cette source est active : son statut ne change pas ici. Pour la remplacer, activez une
+          autre source du même type dans la liste.
+        </p>
+      } @else {
+        <fieldset class="choix">
+          <legend>Statut</legend>
+          <div class="choix__cartes">
+            <label class="choix__carte">
+              <input type="radio" value="DISPONIBLE" formControlName="statut" />
+              <span>
+                <span class="choix__titre">Disponible</span>
+                <span class="choix__description">Source de secours, prête à être activée.</span>
+              </span>
+            </label>
+            <label class="choix__carte">
+              <input type="radio" value="DEGRADEE" formControlName="statut" />
+              <span>
+                <span class="choix__titre">Dégradée</span>
+                <span class="choix__description"
+                  >Elle répond mal, mais peut encore être activée.</span
+                >
+              </span>
+            </label>
+            <label class="choix__carte">
+              <input type="radio" value="DESACTIVEE" formControlName="statut" />
+              <span>
+                <span class="choix__titre">Désactivée</span>
+                <span class="choix__description">Elle ne peut plus être activée.</span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+      }
+    }
+
+    <div class="formulaire__actions">
+      <button type="submit" class="btn btn-primaire" [disabled]="envoiEnCours()">
+        {{ modification ? 'Enregistrer' : 'Ajouter la source' }}
+      </button>
+      <a routerLink="/admin/sources" class="btn btn-discret">Annuler</a>
+    </div>
+  </form>
+
+  <aside class="bloc a-savoir" aria-labelledby="titre-a-savoir">
+    <h2 id="titre-a-savoir" class="bloc__titre">À savoir</h2>
+    <ul class="a-savoir__liste">
+      <li>
+        Une seule source est active par type de données. Les autres restent disponibles en secours.
+      </li>
+      <li>
+        Pour changer de source, utilisez « Activer » dans la liste. L'ancienne source active
+        redevient disponible.
+      </li>
+      <li>Une source désactivée ne peut pas être activée.</li>
+    </ul>
+  </aside>
+</div>

@@ -1,12 +1,138 @@
 <app-en-tete-page
   titre="Mes villes"
-  description="Les villes que vous suivez, pour retrouver leur météo depuis l'accueil."
+  description="Recherchez des villes et retrouvez celles que vous suivez."
 />
 
-<app-a-faire responsable="Mariem (MS1)" api="/api/villes, /api/favoris">
-  <ul>
-    <li>Recherche d'une ville par son nom.</li>
-    <li>Ajout d'une ville à vos villes suivies.</li>
-    <li>Liste des villes suivies, avec la possibilité d'en retirer une.</li>
-  </ul>
-</app-a-faire>
+<section class="bloc">
+  <h2>Rechercher une ville</h2>
+
+  <form class="formulaire" (ngSubmit)="rechercher()">
+    <div class="champ">
+      <label class="champ__label" for="recherche-ville">
+        Nom de la ville
+      </label>
+
+      <input
+        id="recherche-ville"
+        class="champ__controle"
+        type="text"
+        name="nomRecherche"
+        [(ngModel)]="nomRecherche"
+        placeholder="Exemple : Tunis"
+        required
+      />
+    </div>
+
+    <div class="formulaire__actions">
+      <button
+        class="btn btn-primaire"
+        type="submit"
+        [disabled]="chargementRecherche()"
+      >
+        {{ chargementRecherche() ? 'Recherche...' : 'Rechercher' }}
+      </button>
+    </div>
+  </form>
+
+  @if (erreurRecherche()) {
+    <p class="alerte-erreur">{{ erreurRecherche() }}</p>
+  }
+
+  @if (rechercheEffectuee() && !chargementRecherche() && !erreurRecherche()) {
+    <h3>Résultats de recherche</h3>
+
+    @if (resultats().length === 0) {
+      <p>Aucune ville trouvée avec ce nom.</p>
+    } @else {
+      <div class="tableau-conteneur">
+        <table class="tableau">
+          <thead>
+            <tr>
+              <th>Ville</th>
+              <th>Pays</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (ville of resultats(); track ville.id) {
+              <tr>
+                <td>{{ ville.name }}</td>
+                <td>{{ ville.country }}</td>
+                <td>
+                  @if (estDejaFavorite(ville.id)) {
+                    <span>Déjà suivie</span>
+                  } @else {
+                    <button
+                      class="btn btn-secondaire"
+                      type="button"
+                      (click)="ajouterAuxFavoris(ville)"
+                    >
+                      Ajouter aux favoris
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</section>
+
+<section class="bloc">
+  <h2>Mes villes suivies</h2>
+
+  @if (session.connecte()) {
+    @if (chargementFavoris()) {
+      <p>Chargement de vos villes suivies...</p>
+    } @else if (erreurFavoris()) {
+      <p class="alerte-erreur">{{ erreurFavoris() }}</p>
+    } @else if (favoris().length === 0) {
+      <p>Vous ne suivez encore aucune ville.</p>
+    } @else {
+      <div class="tableau-conteneur">
+        <table class="tableau">
+          <thead>
+            <tr>
+              <th>Ville</th>
+              <th>Pays</th>
+              <th>Date d'ajout</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (favori of favoris(); track favori.id) {
+              <tr>
+                <td>{{ favori.city.name }}</td>
+                <td>{{ favori.city.country }}</td>
+                <td>{{ favori.dateAjout }}</td>
+                <td>
+                  <button
+                    class="btn btn-discret"
+                    type="button"
+                    (click)="retirerFavori(favori)"
+                  >
+                    Retirer
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  } @else {
+    <p>Connectez-vous pour consulter et gérer vos villes suivies.</p>
+
+    <button
+      class="btn btn-primaire"
+      type="button"
+      (click)="session.seConnecter()"
+    >
+      Se connecter
+    </button>
+  }
+</section>

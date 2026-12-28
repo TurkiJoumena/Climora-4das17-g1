@@ -5,15 +5,12 @@ export const ms4FrontRoutes: Routes = [
   {
     path: '',
     title: 'Notifications - Climora',
-    loadComponent: () => import('./front-office/mes-notifications/mes-notifications').then((m) => m.MesNotifications),
+    loadComponent: () =>
+      import('./front-office/mes-notifications/mes-notifications').then((m) => m.MesNotifications),
   },
-];
-
-// pages d'administration, sous /admin/regles
-export const ms4AdminRoutes: Routes = [
   {
-    path: '',
-    title: 'Règles d\'alerte - Administration Climora',
-    loadComponent: () => import('./back-office/regles/regles').then((m) => m.Regles),
+    path: 'regles',
+    title: "Mes règles d'alerte - Climora",
+    loadComponent: () => import('./front-office/regles/regles').then((m) => m.Regles),
   },
 ];
