@@ -1,0 +1,3 @@
+# scripts lances dans wsl : fins de ligne unix, meme apres un clone sous windows
+*.sh text eol=lf
+*.py text eol=lf
