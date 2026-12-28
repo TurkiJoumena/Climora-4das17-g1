@@ -2,6 +2,10 @@
   "realm": "climora",
   "displayName": "Climora",
   "enabled": true,
+  "registrationAllowed": true,
+  "internationalizationEnabled": true,
+  "supportedLocales": ["fr"],
+  "defaultLocale": "fr",
   "roles": {
     "realm": [
       { "name": "ADMIN", "description": "Administrateur de Climora" },
