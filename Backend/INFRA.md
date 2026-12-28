@@ -109,7 +109,7 @@ Le `docker-compose.yml` (à la racine de cette branche) lance tout Climora à pa
 | MS3 Météo actuelle | `rabi32004/climora-ms3-meteo-actuelle:v1` | Yosr |
 | MS4 Alertes & notifications | `malekdabbek/ms4-alertes:v1.1` | Malek |
 | MS5 Prévisions | `hanin328/climora-ms5-previsions:1.0` | Hanin |
-| MS6 Planificateur d'activités | `joumena/climora-planification:v1` | Joumena |
+| MS6 Planificateur d'activités | `joumena/climora-planification:v2` | Joumena |
 | MS7 Signalements | `hanin328/climora-ms7-signalements:1.0` | Hanin |
 
 Avec eux : RabbitMQ, Keycloak (le realm `climora-realm.json` est importé au démarrage), 2 MongoDB, 2 PostgreSQL et 1 MySQL, chacun avec son volume. MS7 est en C# : ses réglages passent par des variables avec un double tiret bas (`Services__Ms1Url`, `Keycloak__MetadataAddress`...). Seuls la Gateway (8080), Keycloak (8180), Eureka (8761) et RabbitMQ (5672, interface 15672) sont ouverts sur votre PC : les services et les bases ne sont joignables que par la Gateway.
