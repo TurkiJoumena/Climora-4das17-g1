@@ -55,6 +55,10 @@ public class GatewayApplication {
             .route("PLANIFICATEUR-DOCS", r -> r.path("/planificateur/v3/api-docs")
                 .filters(f -> f.rewritePath("/planificateur/v3/api-docs", "/v3/api-docs"))
                 .uri("lb://planificateur"))
+            // ms7 est en c# : swashbuckle publie sa documentation sur /swagger/v1/swagger.json
+            .route("SIGNALEMENTS-DOCS", r -> r.path("/signalements/v3/api-docs")
+                .filters(f -> f.rewritePath("/signalements/v3/api-docs", "/swagger/v1/swagger.json"))
+                .uri("lb://ms7-signalements"))
             .build();
     }
 }
