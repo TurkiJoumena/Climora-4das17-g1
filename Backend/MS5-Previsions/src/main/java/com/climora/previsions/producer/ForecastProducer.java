@@ -7,8 +7,6 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
-
 @Service
 public class ForecastProducer {
 
@@ -26,9 +24,13 @@ public class ForecastProducer {
         this.routingKey = routingKey;
     }
 
-    public void envoyerForecastUpdated(Long villeId, LocalDateTime dateGeneration) {
-        String message = "ForecastUpdated : villeId=" + villeId
-            + ", dateGeneration=" + dateGeneration;
+    // ms4 lit "villeId|temperature|vent" : temperature max des prochains jours, 0 pour le vent (pas prevu ici)
+    public void envoyerForecastUpdated(Long villeId, Double temperatureMax) {
+        if (temperatureMax == null) {
+            log.warn("Aucune température prévue pour la ville {} : rien publié", villeId);
+            return;
+        }
+        String message = villeId + "|" + temperatureMax + "|0";
         try {
             rabbitTemplate.convertAndSend(exchange, routingKey, message);
             log.info("Événement publié dans RabbitMQ [{} / {}] : {}", exchange, routingKey, message);
