@@ -118,6 +118,11 @@
 
 
 
+        <!-- configuration lue au demarrage dans le config server -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-config</artifactId>
+        </dependency>
     </dependencies>
 
 
