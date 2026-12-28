@@ -41,6 +41,24 @@ services:
     ports:
       - "8761:8761"
 
+  # config server : ms1, ms2, ms3 et ms4 y lisent leur configuration au demarrage (Backend/config-server)
+  config-server:
+    image: aladhouib/climora-config-server:1.0
+    container_name: climora-config-server
+    depends_on:
+      - eureka
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
+      EUREKA_INSTANCE_PREFERIPADDRESS: "true"
+    ports:
+      - "8888:8888"
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8888/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: on-failure
+
   keycloak:
     image: quay.io/keycloak/keycloak:26.3.1
     container_name: climora-keycloak
@@ -73,11 +91,15 @@ services:
   # ---------- MS1 Localisation (Mariem) ----------
 
   ms1-localisation:
-    image: mimi200/climora-ms1:v1
+    image: aladhouib/climora-ms1:1.1
     container_name: climora-ms1
-    depends_on: *depend-infra
+    depends_on:
+      <<: *depend-infra
+      config-server:
+        condition: service_healthy
     environment:
       <<: *java-env
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888
     volumes:
       - ms1-data:/app/data   # base h2, son dockerfile travaille dans /app
     restart: on-failure
@@ -85,11 +107,15 @@ services:
   # ---------- MS2 Stations et sources (Ala) ----------
 
   ms2-stations-sources:
-    image: aladhouib/ms2:1.1
+    image: aladhouib/ms2:1.2
     container_name: climora-ms2
-    depends_on: *depend-infra
+    depends_on:
+      <<: *depend-infra
+      config-server:
+        condition: service_healthy
     environment:
       <<: *java-env
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888
     volumes:
       - ms2-data:/data   # base h2
     restart: on-failure
@@ -108,14 +134,17 @@ services:
       retries: 12
 
   ms3-meteo-actuelle:
-    image: aladhouib/climora-ms3-meteo-actuelle:1.0
+    image: aladhouib/climora-ms3-meteo-actuelle:1.1
     container_name: climora-ms3
     depends_on:
       <<: *depend-infra
       mongo-ms3:
         condition: service_healthy
+      config-server:
+        condition: service_healthy
     environment:
       <<: *java-env
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888
       SPRING_MONGODB_URI: mongodb://mongo-ms3:27017/meteo_db
       SPRING_DATA_MONGODB_URI: mongodb://mongo-ms3:27017/meteo_db
     restart: on-failure
@@ -134,14 +163,17 @@ services:
       retries: 12
 
   ms4-alertes-notifications:
-    image: malekdabbek/ms4-alertes:v1.1
+    image: aladhouib/climora-ms4-alertes:1.2
     container_name: climora-ms4
     depends_on:
       <<: *depend-infra
       mongo-ms4:
         condition: service_healthy
+      config-server:
+        condition: service_healthy
     environment:
       <<: *java-env   # remplace aussi le realm "Climora" de ses properties par "climora"
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888
       SPRING_MONGODB_URI: mongodb://mongo-ms4:27017/climora_alertes
       SPRING_DATA_MONGODB_URI: mongodb://mongo-ms4:27017/climora_alertes
       # e-mails, facultatif : identifiants dans .env, jamais dans git

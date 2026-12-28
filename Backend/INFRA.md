@@ -104,17 +104,25 @@ Le `docker-compose.yml` (à la racine de cette branche) lance tout Climora à pa
 | Service | Image | Responsable |
 |---|---|---|
 | Eureka, Gateway | `joumena/climora-eureka:v1`, `joumena/climora-gateway:v1` | Joumena (code de cette branche) |
-| MS1 Localisation | `mimi200/climora-ms1:v1` | Mariem |
-| MS2 Stations & sources | `aladhouib/ms2:1.1` | Ala |
-| MS3 Météo actuelle | `aladhouib/climora-ms3-meteo-actuelle:1.0` | Yosr (image construite par Ala, avec le jeton transmis à MS1) |
-| MS4 Alertes & notifications | `malekdabbek/ms4-alertes:v1.1` | Malek |
+| Config Server | `aladhouib/climora-config-server:1.0` | Ala (`Backend/config-server`) |
+| MS1 Localisation | `aladhouib/climora-ms1:1.1` | Mariem (image construite par Ala : config server) |
+| MS2 Stations & sources | `aladhouib/ms2:1.2` | Ala |
+| MS3 Météo actuelle | `aladhouib/climora-ms3-meteo-actuelle:1.1` | Yosr (image construite par Ala : jeton transmis à MS1, sécurité Keycloak) |
+| MS4 Alertes & notifications | `aladhouib/climora-ms4-alertes:1.2` | Malek (image construite par Ala : file `stationUnavailableQueue` de MS2) |
 | MS5 Prévisions | `hanin328/climora-ms5-previsions:1.0` | Hanin |
 | MS6 Planificateur d'activités | `joumena/climora-planification:v2` | Joumena |
 | MS7 Signalements | `hanin328/climora-ms7-signalements:1.0` | Hanin |
 
-Avec eux : RabbitMQ, Keycloak (le realm `climora-realm.json` est importé au démarrage), 2 MongoDB, 2 PostgreSQL et 1 MySQL, chacun avec son volume. MS7 est en C# : ses réglages passent par des variables avec un double tiret bas (`Services__Ms1Url`, `Keycloak__MetadataAddress`...). Seuls la Gateway (8080), Keycloak (8180), Eureka (8761) et RabbitMQ (5672, interface 15672) sont ouverts sur votre PC : les services et les bases ne sont joignables que par la Gateway.
+Avec eux : RabbitMQ, Keycloak (le realm `climora-realm.json` est importé au démarrage), 2 MongoDB, 2 PostgreSQL et 1 MySQL, chacun avec son volume. MS7 est en C# : ses réglages passent par des variables avec un double tiret bas (`Services__Ms1Url`, `Keycloak__MetadataAddress`...). Seuls la Gateway (8080), Keycloak (8180), Eureka (8761), le Config Server (8888) et RabbitMQ (5672, interface 15672) sont ouverts sur votre PC : les services et les bases ne sont joignables que par la Gateway.
 
 Chaque service reçoit ses adresses par des variables d'environnement (Eureka, RabbitMQ, sa base, l'issuer et le `jwk-set-uri` de Keycloak) : elles remplacent celles de son `application.properties`, sans toucher au code ni à l'image.
+
+### Config Server
+
+- `Backend/config-server` (port 8888, enregistré dans Eureka) : mode `native`, un fichier par service dans `src/main/resources/config-repo`, nommé comme son `spring.application.name` (`ms1-localisation.properties`, `MS2-Stations-Sources.properties`...), plus `application.properties` commun à tous.
+- MS1, MS2, MS3 et MS4 le lisent au démarrage : dépendance `spring-cloud-starter-config` et `spring.config.import=optional:configserver:http://localhost:8888` dans leur `application.properties` ; dans le compose, la variable `SPRING_CONFIG_IMPORT` remplace `localhost` par `config-server`. `optional:` : sans Config Server, le service démarre quand même avec son propre fichier.
+- Vérifier : http://localhost:8888/MS2-Stations-Sources/default (les propriétés envoyées à MS2), puis `docker compose logs ms2-stations-sources | grep -i "config"` (ligne « Fetching config from server »).
+- Ajouter son service : la dépendance, la ligne `spring.config.import`, un fichier `<spring.application.name>.properties` dans `config-repo`, une nouvelle image du Config Server et de son service, puis `SPRING_CONFIG_IMPORT` et `depends_on: config-server` dans le compose.
 
 ### Lancer
 
@@ -153,5 +161,4 @@ Si votre nom ou vos chemins diffèrent du tableau, dites-le : on corrige la rout
 ## Ce qui manque encore
 
 - Le front dans le docker-compose : un Dockerfile pour le front de la branche `integration`, et nginx qui renvoie `/api` vers la Gateway.
-- Config Server : en attente de la réponse du prof.
 - CORS : inutile tant que le front passe par le proxy d'Angular (plus tard, par nginx).
