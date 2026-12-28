@@ -1,2 +1,14 @@
 # fichier local du docker-compose, avec les mots de passe
 .env
+
+# fichiers de build et d'editeur
+target/
+bin/
+obj/
+.idea/
+*.iml
+node_modules/
+__pycache__/
+
+# reglages locaux de chacun
+Frontend/proxy.local.json
