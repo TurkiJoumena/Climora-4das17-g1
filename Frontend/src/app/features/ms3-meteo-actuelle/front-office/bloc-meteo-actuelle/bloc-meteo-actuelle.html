@@ -1,10 +1,13 @@
 <section class="arche" aria-labelledby="meteo-ville">
   <span class="arche__cadre" aria-hidden="true"></span>
-  <app-icone nom="soleil-nuage" [taille]="56" class="arche__icone" />
-  <h2 id="meteo-ville" class="arche__ville">Ville</h2>
-  <p class="arche__temperature nombres">--°</p>
-  <p class="arche__conditions">Conditions actuelles</p>
-  <p class="arche__ressenti">Ressenti --°</p>
-  <p class="arche__note">À faire, Yosr (MS3) : données de <code>/api/meteo</code></p>
-  <a routerLink="/meteo" class="arche__lien">Voir le détail</a>
+  <app-icone [nom]="condition()?.icone ?? 'soleil-nuage'" [taille]="56" class="arche__icone" />
+  <h2 id="meteo-ville" class="arche__ville">{{ ville() }}</h2>
+  @if (mesure(); as m) {
+    <p class="arche__temperature nombres">{{ m.temperature | number: '1.0-0' }}°</p>
+    <p class="arche__conditions">{{ condition()?.libelle ?? 'Météo actuelle' }}</p>
+    <p class="arche__ressenti">Humidité {{ m.humidite | number: '1.0-0' }} % · Vent {{ m.vitesseVent | number: '1.0-0' }} km/h</p>
+  } @else {
+    <p class="arche__temperature nombres">--°</p>
+    <p class="arche__conditions">Pas encore de relevé pour cette ville</p>
+  }
 </section>

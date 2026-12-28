@@ -7,7 +7,6 @@ import { BlocAlerte } from '../../features/ms4-alertes-notifications/front-offic
 import { BlocAujourdhui } from '../../features/ms5-previsions/front-office/bloc-aujourdhui/bloc-aujourdhui';
 import { BlocSemaine } from '../../features/ms5-previsions/front-office/bloc-semaine/bloc-semaine';
 import { BlocMeilleurMoment } from '../../features/ms6-planificateur-activites/front-office/bloc-meilleur-moment/bloc-meilleur-moment';
-import { BlocSignalements } from '../../features/ms7-signalements/front-office/bloc-signalements/bloc-signalements';
 
 // la page d'accueil ne fait que placer les blocs, chaque bloc est dans le dossier de son microservice
 @Component({
@@ -20,7 +19,6 @@ import { BlocSignalements } from '../../features/ms7-signalements/front-office/b
     BlocAujourdhui,
     BlocSemaine,
     BlocMeilleurMoment,
-    BlocSignalements,
   ],
   templateUrl: './accueil.html',
   styleUrl: './accueil.scss',

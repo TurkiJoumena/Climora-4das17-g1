@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ApiErreur } from '@core/api/api-erreur';
 import { ToastService } from '@core/toasts/toast.service';
 
@@ -10,6 +10,17 @@ import { Evaluation } from '../../models/evaluation';
 import { TypeActivite } from '../../models/type-activite';
 import { ActiviteService, VilleActivite } from '../../services/activite.service';
 import { TypeActiviteService } from '../../services/type-activite.service';
+
+// date locale au format du champ date (aaaa-mm-jj), decalee de quelques jours
+function jourIso(decalage: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + decalage);
+  const deux = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${deux(d.getMonth() + 1)}-${deux(d.getDate())}`;
+}
+
+const STATUTS: Record<string, string> = { PLANIFIEE: 'Planifiée', COMPROMISE: 'Compromise', ANNULEE: 'Annulée' };
+const VERDICTS: Record<string, string> = { FAVORABLE: 'Favorable', RISQUE: 'Risquée', DECONSEILLE: 'Déconseillée' };
 
 @Component({
   selector: 'app-activites',
@@ -29,9 +40,12 @@ export class Activites {
   readonly chargement = signal(true);
   readonly erreur = signal<ApiErreur | null>(null);
   readonly editionId = signal<number | null>(null);
+  // ms5 ne prevoit la meteo que pour aujourd'hui et les 6 jours suivants
+  protected readonly dateMin = jourIso(0);
+  protected readonly dateMax = jourIso(6);
   readonly form = this.fb.nonNullable.group({
     villeId: [0, Validators.min(1)],
-    date: ['', Validators.required],
+    date: ['', [Validators.required, (c: AbstractControl) => this.datePrevue(c.value)]],
     typeId: [0, Validators.min(1)],
   });
 
@@ -101,7 +115,17 @@ export class Activites {
         this.reinitialiser();
         this.charger();
       },
-      error: (e: ApiErreur) => this.erreur.set(e),
+      // ms6 repond 500 quand ms5 n'a pas de prevision pour ce jour
+      error: (e: ApiErreur) =>
+        this.erreur.set(
+          e.statut === 500
+            ? {
+                statut: 500,
+                message:
+                  "Impossible d'évaluer cette activité : aucune prévision météo n'est disponible pour cette ville à cette date. Choisissez un autre jour.",
+              }
+            : e,
+        ),
     });
   }
   annuler(a: ActivitePlanifiee): void {
@@ -121,7 +145,19 @@ export class Activites {
     });
   }
   ville(id: number): string {
-    return this.villes().find((v) => v.id === id)?.nom ?? `Ville ${id}`;
+    return this.villes().find((v) => v.id === id)?.nom ?? (this.villes().length ? 'Ville inconnue' : '');
+  }
+  statut(a: ActivitePlanifiee): string {
+    return STATUTS[a.statut] ?? a.statut;
+  }
+  verdict(ev: Evaluation): string {
+    return VERDICTS[ev.verdict] ?? ev.verdict;
+  }
+  private datePrevue(date: string): ValidationErrors | null {
+    if (!date) {
+      return null;
+    }
+    return date < this.dateMin ? { datePassee: true } : date > this.dateMax ? { tropLoin: true } : null;
   }
   type(a: ActivitePlanifiee): string {
     return a.typeActiviteNom ?? 'Type inconnu';

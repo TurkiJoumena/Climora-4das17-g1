@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 
 import { ActivitePlanifiee, PlanifierActivitePayload } from '../models/activite-planifiee';
 import { Evaluation } from '../models/evaluation';
@@ -18,7 +18,10 @@ export class ActiviteService {
     return this.http.get<ActivitePlanifiee[]>('/api/activites/me');
   }
   villes(): Observable<VilleActivite[]> {
-    return this.http.get<VilleActivite[]>('/api/villes');
+    // ms1 demande le parametre nom (vide = toutes les villes) et renvoie le nom dans "name"
+    return this.http
+      .get<{ id: number; name: string }[]>('/api/villes', { params: { nom: '' } })
+      .pipe(map((villes) => villes.map((v) => ({ id: v.id, nom: v.name }))));
   }
   planifier(payload: PlanifierActivitePayload): Observable<ActivitePlanifiee> {
     return this.http.post<ActivitePlanifiee>('/api/activites', payload);

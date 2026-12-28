@@ -1,8 +1,10 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import { catchError, forkJoin, map, of } from 'rxjs';
 
 import { Session } from '../../../core/auth/session';
 import { Notification, PreferenceNotification, RegleAlerte } from './ms4.models';
+import { VilleMs1, texteLisible } from './ms4-textes';
 
 const BASE = '/api';
 
@@ -56,10 +58,20 @@ export class Ms4Api {
 
   // ---- Notifications ----
   listerNotifications() {
-    return this.http.get<Notification[]>(`${BASE}/notifications`, {
+    const notifications = this.http.get<Notification[]>(`${BASE}/notifications`, {
       headers: this.headers,
       params: { userId: this.userId },
     });
+    return forkJoin([notifications, this.villes()]).pipe(
+      map(([liste, villes]) => liste.map((n) => ({ ...n, alerteMessage: texteLisible(n.alerteMessage, villes) }))),
+    );
+  }
+
+  // ---- Villes (MS1), pour afficher leur nom ----
+  villes() {
+    return this.http
+      .get<VilleMs1[]>(`${BASE}/villes`, { params: { nom: '' } })
+      .pipe(catchError(() => of([] as VilleMs1[])));
   }
 
   marquerLue(id: string) {

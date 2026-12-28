@@ -16,7 +16,6 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'villes' },
       { path: 'villes', loadChildren: () => import('./features/ms1-localisation/ms1.routes').then((m) => m.ms1AdminRoutes) },
       { path: 'sources', loadChildren: () => import('./features/ms2-stations-sources/ms2.routes').then((m) => m.ms2AdminRoutes) },
-      { path: 'collectes', loadChildren: () => import('./features/ms3-meteo-actuelle/ms3.routes').then((m) => m.ms3AdminRoutes) },
       { path: 'previsions', loadChildren: () => import('./features/ms5-previsions/ms5.routes').then((m) => m.ms5AdminRoutes) },
       { path: 'types-activites', loadChildren: () => import('./features/ms6-planificateur-activites/ms6.routes').then((m) => m.ms6AdminRoutes) },
       { path: 'signalements', loadChildren: () => import('./features/ms7-signalements/ms7.routes').then((m) => m.ms7AdminRoutes) },
@@ -30,7 +29,6 @@ export const routes: Routes = [
       { path: '', title: 'Climora', loadComponent: () => import('./pages/accueil/accueil').then((m) => m.Accueil) },
       { path: 'villes', loadChildren: () => import('./features/ms1-localisation/ms1.routes').then((m) => m.ms1FrontRoutes) },
       { path: 'stations', loadChildren: () => import('./features/ms2-stations-sources/ms2.routes').then((m) => m.ms2FrontRoutes) },
-      { path: 'meteo', loadChildren: () => import('./features/ms3-meteo-actuelle/ms3.routes').then((m) => m.ms3FrontRoutes) },
       { path: 'notifications', loadChildren: () => import('./features/ms4-alertes-notifications/ms4.routes').then((m) => m.ms4FrontRoutes) },
       { path: 'previsions', loadChildren: () => import('./features/ms5-previsions/ms5.routes').then((m) => m.ms5FrontRoutes) },
       {

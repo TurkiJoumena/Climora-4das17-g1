@@ -1,10 +1,11 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
+import { ApiErreur } from '@core/api/api-erreur';
 import { EnTetePage } from '@shared/ui/en-tete-page/en-tete-page';
 import { Ms4Api } from '../../data/ms4-api';
 import { RegleAlerte, TypeMesure } from '../../data/ms4.models';
+import { VilleMs1, libelleMesure, uniteMesure } from '../../data/ms4-textes';
 
 @Component({
   selector: 'app-regles',
@@ -16,14 +17,28 @@ export class Regles implements OnInit {
   private readonly api = inject(Ms4Api);
 
   readonly regles = signal<RegleAlerte[]>([]);
+  readonly villes = signal<VilleMs1[]>([]);
   readonly erreur = signal('');
   readonly chargement = signal(false);
 
   readonly types: TypeMesure[] = ['TEMPERATURE', 'VENT'];
-  nouvelle = { villeId: 1, typeMesure: 'TEMPERATURE' as TypeMesure, seuil: 35 };
+  protected readonly libelleMesure = libelleMesure;
+  protected readonly uniteMesure = uniteMesure;
+  nouvelle = { villeId: 0, typeMesure: 'TEMPERATURE' as TypeMesure, seuil: 35 };
 
   ngOnInit(): void {
+    // la liste des villes sert au choix par nom, l'id reste cache
+    this.api.villes().subscribe((villes) => {
+      this.villes.set(villes);
+      if (!this.nouvelle.villeId && villes.length) {
+        this.nouvelle.villeId = villes[0].id;
+      }
+    });
     this.charger();
+  }
+
+  nomVille(id: number): string {
+    return this.villes().find((v) => v.id === id)?.name ?? (this.villes().length ? 'Ville inconnue' : '');
   }
 
   charger(): void {
@@ -34,7 +49,7 @@ export class Regles implements OnInit {
         this.erreur.set('');
         this.chargement.set(false);
       },
-      error: (e: HttpErrorResponse) => {
+      error: (e: ApiErreur) => {
         this.erreur.set(this.message(e));
         this.chargement.set(false);
       },
@@ -44,14 +59,14 @@ export class Regles implements OnInit {
   ajouter(): void {
     this.api.creerRegle({ ...this.nouvelle, active: true }).subscribe({
       next: () => this.charger(),
-      error: (e: HttpErrorResponse) => this.erreur.set(this.message(e)),
+      error: (e: ApiErreur) => this.erreur.set(this.message(e)),
     });
   }
 
   basculer(r: RegleAlerte): void {
     this.api.modifierRegle({ ...r, active: !r.active }).subscribe({
       next: () => this.charger(),
-      error: (e: HttpErrorResponse) => this.erreur.set(this.message(e)),
+      error: (e: ApiErreur) => this.erreur.set(this.message(e)),
     });
   }
 
@@ -59,19 +74,18 @@ export class Regles implements OnInit {
     if (!r.id || !confirm('Supprimer cette règle ?')) return;
     this.api.supprimerRegle(r.id).subscribe({
       next: () => this.charger(),
-      error: (e: HttpErrorResponse) => this.erreur.set(this.message(e)),
+      error: (e: ApiErreur) => this.erreur.set(this.message(e)),
     });
   }
 
-  private message(e: HttpErrorResponse): string {
-    switch (e.status) {
-      case 0: return 'Service alertes injoignable.';
-      case 401: return 'Non connecté : token manquant ou expiré.';
-      case 403: return 'Accès refusé : rôle USER requis.';
-      case 404: return 'Ville introuvable (service localisation).';
+  // les erreurs arrivent deja converties par l'intercepteur commun
+  private message(e: ApiErreur): string {
+    switch (e.statut) {
+      case 401: return 'Connectez-vous pour gérer vos règles.';
+      case 403: return "Votre compte n'a pas accès aux règles d'alerte.";
+      case 404: return 'Ville introuvable.';
       case 409: return 'Une règle identique existe déjà.';
-      case 503: return 'Service localisation indisponible.';
-      default: return e.error?.message ?? 'Erreur inattendue.';
+      default: return e.message;
     }
   }
 }

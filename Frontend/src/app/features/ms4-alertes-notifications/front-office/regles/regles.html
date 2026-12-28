@@ -11,24 +11,27 @@
   <h2 id="ajout-titre" class="carte__titre">Nouvelle règle</h2>
   <form #f="ngForm" class="formulaire" (ngSubmit)="ajouter()">
     <label class="champ">
-      Ville (id)
-      <input class="champ__saisie champ__saisie--court" type="number" name="villeId"
-             [(ngModel)]="nouvelle.villeId" min="1" required />
+      Ville
+      <select class="champ__saisie" name="villeId" [(ngModel)]="nouvelle.villeId" required>
+        @for (v of villes(); track v.id) {
+          <option [ngValue]="v.id">{{ v.name }}</option>
+        }
+      </select>
     </label>
     <label class="champ">
       Mesure
       <select class="champ__saisie" name="typeMesure" [(ngModel)]="nouvelle.typeMesure">
         @for (t of types; track t) {
-          <option [value]="t">{{ t }}</option>
+          <option [value]="t">{{ libelleMesure(t) }}</option>
         }
       </select>
     </label>
     <label class="champ">
-      Seuil
+      Seuil ({{ uniteMesure(nouvelle.typeMesure) }})
       <input class="champ__saisie champ__saisie--court" type="number" name="seuil"
              [(ngModel)]="nouvelle.seuil" required />
     </label>
-    <button type="submit" class="bouton bouton--principal" [disabled]="f.invalid">Ajouter</button>
+    <button type="submit" class="bouton bouton--principal" [disabled]="f.invalid || !villes().length">Ajouter</button>
   </form>
 </section>
 
@@ -50,9 +53,9 @@
         <tbody>
           @for (r of regles(); track r.id) {
             <tr>
-              <td>{{ r.villeId }}</td>
-              <td class="mesure">{{ r.typeMesure }}</td>
-              <td>{{ r.seuil }}</td>
+              <td>{{ nomVille(r.villeId) }}</td>
+              <td class="mesure">{{ libelleMesure(r.typeMesure) }}</td>
+              <td>{{ r.seuil }} {{ uniteMesure(r.typeMesure) }}</td>
               <td>
                 <span class="pastille" [class.pastille--ok]="r.active">{{ r.active ? 'Active' : 'Désactivée' }}</span>
               </td>

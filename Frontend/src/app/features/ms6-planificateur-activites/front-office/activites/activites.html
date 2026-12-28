@@ -25,7 +25,7 @@
     </div>
     <div class="champ">
       <label class="champ__label" for="activite-date">Date</label
-      ><input id="activite-date" class="champ__controle" type="date" formControlName="date" />
+      ><input id="activite-date" class="champ__controle" type="date" formControlName="date" [min]="dateMin" [max]="dateMax" />
     </div>
   </div>
   @if (form.controls.villeId.invalid && form.controls.villeId.touched) {
@@ -34,14 +34,20 @@
   @if (form.controls.typeId.invalid && form.controls.typeId.touched) {
     <p class="champ__erreur">Choisissez un type d'activité.</p>
   }
-  @if (form.controls.date.invalid && form.controls.date.touched) {
+  @if (form.controls.date.hasError('required') && form.controls.date.touched) {
     <p class="champ__erreur">Choisissez une date.</p>
   }
+  @if (form.controls.date.hasError('datePassee') && form.controls.date.touched) {
+    <p class="champ__erreur">Cette date est déjà passée : choisissez aujourd'hui ou un jour à venir.</p>
+  }
+  @if (form.controls.date.hasError('tropLoin') && form.controls.date.touched) {
+    <p class="champ__erreur">La météo n'est prévue que jusqu'au {{ dateMax | date: 'dd/MM' }} : choisissez une date plus proche.</p>
+  }
   @if (!villes().length) {
-    <p class="champ__aide">Aucune ville n'est disponible depuis MS1.</p>
+    <p class="champ__aide">Aucune ville n'est disponible pour le moment.</p>
   }
   @if (!types().length) {
-    <p class="champ__aide">Aucun type d'activité n'est disponible depuis MS6.</p>
+    <p class="champ__aide">Aucun type d'activité n'est disponible pour le moment.</p>
   }
   <div class="formulaire__actions">
     <button class="btn btn-primaire" type="submit">
@@ -83,14 +89,14 @@
             <tr>
               <td>{{ type(a) }}</td>
               <td>{{ ville(a.villeId) }}</td>
-              <td>{{ a.date }}</td>
+              <td>{{ a.date | date: 'dd/MM/yyyy' }}</td>
               <td>
                 <span
                   class="badge"
                   [class.badge-info]="a.statut === 'PLANIFIEE'"
                   [class.badge-attention]="a.statut === 'COMPROMISE'"
                   [class.badge-neutre]="a.statut === 'ANNULEE'"
-                  >{{ a.statut }}</span
+                  >{{ statut(a) }}</span
                 >
               </td>
               <td>
@@ -134,7 +140,7 @@
                           [class.badge-succes]="ev.verdict === 'FAVORABLE'"
                           [class.badge-attention]="ev.verdict === 'RISQUE'"
                           [class.badge-danger]="ev.verdict === 'DECONSEILLE'"
-                          >{{ ev.verdict }}</span
+                          >{{ verdict(ev) }}</span
                         >
                         <time>{{ ev.dateEvaluation | date: 'medium' }}</time>
                       </header>

@@ -1,8 +1,8 @@
 import { DatePipe } from '@angular/common';
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
+import { ApiErreur } from '@core/api/api-erreur';
 import { EnTetePage } from '@shared/ui/en-tete-page/en-tete-page';
 import { Ms4Api } from '../../data/ms4-api';
 import { messageErreur } from '../../data/ms4-erreurs';
@@ -38,7 +38,7 @@ export class MesNotifications implements OnInit {
         this.notifications.set(triees);
         this.erreur.set('');
       },
-      error: (e: HttpErrorResponse) => this.erreur.set(messageErreur(e)),
+      error: (e: ApiErreur) => this.erreur.set(messageErreur(e)),
     });
   }
 
@@ -66,7 +66,7 @@ export class MesNotifications implements OnInit {
         this.erreur.set('');
         this.info.set('Préférences enregistrées.');
       },
-      error: (e: HttpErrorResponse) => {
+      error: (e: ApiErreur) => {
         this.info.set('');
         this.erreur.set(messageErreur(e));
       },
@@ -76,7 +76,7 @@ export class MesNotifications implements OnInit {
   marquerLue(n: Notification): void {
     this.api.marquerLue(n.id).subscribe({
       next: () => this.charger(),
-      error: (e: HttpErrorResponse) => this.erreur.set(messageErreur(e)),
+      error: (e: ApiErreur) => this.erreur.set(messageErreur(e)),
     });
   }
 
@@ -84,7 +84,7 @@ export class MesNotifications implements OnInit {
     if (!confirm('Supprimer cette notification ?')) return;
     this.api.supprimerNotification(n.id).subscribe({
       next: () => this.charger(),
-      error: (e: HttpErrorResponse) => this.erreur.set(messageErreur(e)),
+      error: (e: ApiErreur) => this.erreur.set(messageErreur(e)),
     });
   }
 

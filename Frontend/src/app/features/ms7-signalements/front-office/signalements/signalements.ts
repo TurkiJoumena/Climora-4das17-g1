@@ -67,7 +67,7 @@ export class Signalements {
   }
 
   protected nomVille(id: number): string {
-    return this.villes().find((v) => v.id === id)?.name ?? `Ville ${id}`;
+    return this.villes().find((v) => v.id === id)?.name ?? (this.villes().length ? 'Ville inconnue' : '');
   }
 
   protected signaler(): void {

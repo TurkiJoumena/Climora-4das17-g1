@@ -1,14 +1,15 @@
-import { HttpErrorResponse } from '@angular/common/http';
+import { ApiErreur } from '@core/api/api-erreur';
 
-export function messageErreur(e: HttpErrorResponse): string {
-  switch (e.status) {
-    case 0: return 'Service alertes injoignable.';
-    case 400: return e.error?.message ?? 'Données invalides.';
-    case 401: return 'Non connecté : token manquant ou expiré.';
-    case 403: return 'Accès refusé : rôle USER requis.';
-    case 404: return 'Élément introuvable.';
-    case 409: return 'Cet élément existe déjà.';
-    case 503: return 'Service indisponible.';
-    default: return e.error?.message ?? 'Erreur inattendue.';
+// les erreurs arrivent deja converties par l'intercepteur commun (statut, message)
+export function messageErreur(e: ApiErreur): string {
+  switch (e.statut) {
+    case 401:
+      return 'Connectez-vous pour gérer vos alertes.';
+    case 403:
+      return "Votre compte n'a pas accès aux alertes.";
+    case 409:
+      return 'Cet élément existe déjà.';
+    default:
+      return e.message;
   }
 }
